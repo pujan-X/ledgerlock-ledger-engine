@@ -1,0 +1,136 @@
+package com.ledgerlock.security;
+
+import com.ledgerlock.config.JwtProperties;
+import com.ledgerlock.domain.entity.Role;
+import com.ledgerlock.domain.entity.User;
+import com.ledgerlock.domain.enums.UserRole;
+import com.ledgerlock.exception.InvalidTokenException;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Component
+public class JwtTokenProvider {
+
+    private static final int MIN_SECRET_BYTES = 32; // 256 bits
+    private static final String CLAIM_EMAIL = "email";
+    private static final String CLAIM_ROLES = "roles";
+    private static final String CLAIM_TOKEN_TYPE = "token_type";
+    private static final String TOKEN_TYPE_ACCESS = "ACCESS";
+    private static final String TOKEN_TYPE_REFRESH = "REFRESH";
+
+    private final SecretKey signingKey;
+    private final long accessExpirationMs;
+    private final long refreshExpirationMs;
+
+    public JwtTokenProvider(JwtProperties properties) {
+        if (properties.secret() == null || properties.secret().isBlank()) {
+            throw new IllegalStateException("JWT secret must be configured via JWT_SECRET environment variable");
+        }
+        byte[] keyBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT secret must be at least 256 bits (32 bytes), got " + (keyBytes.length * 8) + " bits"
+            );
+        }
+        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+        this.accessExpirationMs = properties.accessExpirationMs();
+        this.refreshExpirationMs = properties.refreshExpirationMs();
+    }
+
+    public String generateAccessToken(User user) {
+        Instant now = Instant.now();
+        List<String> roles = user.getRoles().stream()
+                .map(Role::getName)
+                .map(Enum::name)
+                .sorted()
+                .toList();
+
+        return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .subject(user.getId().toString())
+                .claim(CLAIM_EMAIL, user.getEmail())
+                .claim(CLAIM_ROLES, roles)
+                .claim(CLAIM_TOKEN_TYPE, TOKEN_TYPE_ACCESS)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusMillis(accessExpirationMs)))
+                .signWith(signingKey)
+                .compact();
+    }
+
+    public String generateRefreshToken(User user) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .subject(user.getId().toString())
+                .claim(CLAIM_TOKEN_TYPE, TOKEN_TYPE_REFRESH)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusMillis(refreshExpirationMs)))
+                .signWith(signingKey)
+                .compact();
+    }
+
+    public LedgerUserPrincipal parseAccessToken(String token) {
+        Claims claims = parseSignedClaims(token);
+        String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
+        if (!TOKEN_TYPE_ACCESS.equals(tokenType)) {
+            throw new InvalidTokenException("Token is not an access token");
+        }
+        UUID userId = parseUserId(claims.getSubject());
+        String email = claims.get(CLAIM_EMAIL, String.class);
+        List<?> rawRoles = claims.get(CLAIM_ROLES, List.class);
+        if (email == null || rawRoles == null || rawRoles.isEmpty()) {
+            throw new InvalidTokenException("Access token is missing required claims");
+        }
+        Set<UserRole> roles = rawRoles.stream()
+                .map(Object::toString)
+                .map(UserRole::valueOf)
+                .collect(Collectors.toUnmodifiableSet());
+
+        return new LedgerUserPrincipal(userId, email, "", true, roles);
+    }
+
+    public UUID parseRefreshTokenUserId(String token) {
+        Claims claims = parseSignedClaims(token);
+        String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
+        if (!TOKEN_TYPE_REFRESH.equals(tokenType)) {
+            throw new InvalidTokenException("Token is not a refresh token");
+        }
+        return parseUserId(claims.getSubject());
+    }
+
+    public long getAccessExpirationSeconds() {
+        return accessExpirationMs / 1000L;
+    }
+
+    private Claims parseSignedClaims(String token) {
+        try {
+            return Jwts.parser()
+                    .verifyWith(signingKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (JwtException | IllegalArgumentException ex) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+    }
+
+    private UUID parseUserId(String subject) {
+        try {
+            return UUID.fromString(subject);
+        } catch (IllegalArgumentException | NullPointerException ex) {
+            throw new InvalidTokenException("Invalid JWT subject");
+        }
+    }
+}
