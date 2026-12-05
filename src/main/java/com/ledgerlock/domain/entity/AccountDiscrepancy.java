@@ -9,6 +9,8 @@ public record AccountDiscrepancy(
         String currency,
         BigDecimal cachedBalance,
         BigDecimal computedBalance,
-        BigDecimal drift
+        BigDecimal latestEntryBalanceAfter,
+        BigDecimal difference,
+        String reason
 ) {
 }

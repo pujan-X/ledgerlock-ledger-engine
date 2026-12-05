@@ -21,10 +21,12 @@ import com.ledgerlock.exception.ReversalBalanceViolationException;
 import com.ledgerlock.exception.TransactionAlreadyReversedException;
 import com.ledgerlock.exception.TransactionReversalNotAllowedException;
 import com.ledgerlock.mapper.TransactionMapper;
+import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.TransactionRepository;
 import com.ledgerlock.security.LedgerUserPrincipal;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,7 +77,8 @@ class LedgerServiceTest {
                 ledgerEntryRepository,
                 settlementAccountService,
                 auditService,
-                new TransactionMapper()
+                new TransactionMapper(),
+                new LedgerMetrics(new SimpleMeterRegistry())
         );
     }
 

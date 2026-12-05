@@ -18,6 +18,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -39,6 +40,9 @@ public class ReconciliationReport {
     @Column(name = "mismatched_accounts", nullable = false, updatable = false)
     private int mismatchedAccounts;
 
+    @Column(name = "unbalanced_transactions", nullable = false, updatable = false)
+    private int unbalancedTransactions;
+
     @Column(name = "total_debits", nullable = false, updatable = false, precision = 19, scale = 4)
     private BigDecimal totalDebits;
 
@@ -47,6 +51,10 @@ public class ReconciliationReport {
 
     @Column(name = "global_balanced", nullable = false, updatable = false)
     private boolean globalBalanced;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "currency_totals", nullable = false, columnDefinition = "jsonb", updatable = false)
+    private Map<String, BigDecimal> currencyTotals;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "discrepancies", nullable = false, columnDefinition = "jsonb", updatable = false)
@@ -69,9 +77,11 @@ public class ReconciliationReport {
             ReconciliationStatus status,
             int accountsChecked,
             int mismatchedAccounts,
+            int unbalancedTransactions,
             BigDecimal totalDebits,
             BigDecimal totalCredits,
             boolean globalBalanced,
+            Map<String, BigDecimal> currencyTotals,
             List<AccountDiscrepancy> discrepancies,
             String triggeredBy,
             String requestId
@@ -80,11 +90,13 @@ public class ReconciliationReport {
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.accountsChecked = accountsChecked;
         this.mismatchedAccounts = mismatchedAccounts;
+        this.unbalancedTransactions = unbalancedTransactions;
         this.totalDebits = Objects.requireNonNull(totalDebits, "totalDebits must not be null")
                 .setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
         this.totalCredits = Objects.requireNonNull(totalCredits, "totalCredits must not be null")
                 .setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
         this.globalBalanced = globalBalanced;
+        this.currencyTotals = currencyTotals == null ? Map.of() : Map.copyOf(currencyTotals);
         this.discrepancies = discrepancies == null ? List.of() : List.copyOf(discrepancies);
         this.triggeredBy = Objects.requireNonNull(triggeredBy, "triggeredBy must not be null");
         this.requestId = Objects.requireNonNull(requestId, "requestId must not be null");
@@ -116,6 +128,10 @@ public class ReconciliationReport {
         return mismatchedAccounts;
     }
 
+    public int getUnbalancedTransactions() {
+        return unbalancedTransactions;
+    }
+
     public BigDecimal getTotalDebits() {
         return totalDebits;
     }
@@ -126,6 +142,10 @@ public class ReconciliationReport {
 
     public boolean isGlobalBalanced() {
         return globalBalanced;
+    }
+
+    public Map<String, BigDecimal> getCurrencyTotals() {
+        return currencyTotals == null ? Map.of() : Collections.unmodifiableMap(currencyTotals);
     }
 
     public List<AccountDiscrepancy> getDiscrepancies() {

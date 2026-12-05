@@ -12,8 +12,10 @@ import com.ledgerlock.exception.IdempotencyConflictException;
 import com.ledgerlock.exception.IdempotencyKeyReusedException;
 import com.ledgerlock.exception.InsufficientFundsException;
 import com.ledgerlock.mapper.TransactionMapper;
+import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.TransactionRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,7 +77,8 @@ class IdempotencyServiceTest {
                 ledgerEntryRepository,
                 new TransactionMapper(),
                 transactionManager,
-                new IdempotencyProperties(24)
+                new IdempotencyProperties(24),
+                new LedgerMetrics(new SimpleMeterRegistry())
         );
     }
 

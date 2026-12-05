@@ -1,10 +1,12 @@
 package com.ledgerlock.security;
 
 import com.ledgerlock.exception.InvalidTokenException;
+import com.ledgerlock.filter.RequestIdFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -59,6 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             );
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
+            MDC.put(RequestIdFilter.MDC_USER_ID_KEY, principal.getUserId().toString());
             filterChain.doFilter(request, response);
         } catch (InvalidTokenException ex) {
             SecurityContextHolder.clearContext();

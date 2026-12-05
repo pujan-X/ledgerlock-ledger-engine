@@ -45,6 +45,9 @@ class AuthServiceTest {
     @Mock
     private AuthenticationManager authenticationManager;
 
+    @Mock
+    private AuditService auditService;
+
     private PasswordEncoder passwordEncoder;
     private JwtTokenProvider jwtTokenProvider;
     private AuthService authService;
@@ -61,7 +64,8 @@ class AuthServiceTest {
                 passwordEncoder,
                 authenticationManager,
                 jwtTokenProvider,
-                new UserMapper()
+                new UserMapper(),
+                auditService
         );
     }
 

@@ -47,7 +47,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.admin.seed.email=admin.outage@ledgerlock.dev",
         "ledgerlock.admin.seed.password=AdminSecret123!",
         "ledgerlock.admin.seed.full-name=Outage Admin",
-        "spring.data.redis.timeout=250ms"
+        "spring.data.redis.timeout=250ms",
+        "spring.datasource.hikari.connection-timeout=15000"
 })
 class RedisOutageIdempotencyTest {
 
@@ -141,8 +142,8 @@ class RedisOutageIdempotencyTest {
         );
         assertThat(seed.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        int threads = 10;
-        String sharedKey = "outage-parallel-10x";
+        int threads = 20;
+        String sharedKey = "outage-parallel-20x";
         String transferBody = """
                 {
                   "fromAccountId": "%s",

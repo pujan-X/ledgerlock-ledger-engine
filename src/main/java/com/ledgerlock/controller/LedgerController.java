@@ -5,6 +5,7 @@ import com.ledgerlock.dto.request.ReverseTransactionRequest;
 import com.ledgerlock.dto.request.TransferRequest;
 import com.ledgerlock.dto.request.WithdrawalRequest;
 import com.ledgerlock.dto.response.TransactionResponse;
+import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.security.LedgerUserPrincipal;
 import com.ledgerlock.service.IdempotencyService;
 import com.ledgerlock.service.IdempotentResult;
@@ -39,10 +40,16 @@ public class LedgerController {
 
     private final LedgerService ledgerService;
     private final IdempotencyService idempotencyService;
+    private final LedgerMetrics ledgerMetrics;
 
-    public LedgerController(LedgerService ledgerService, IdempotencyService idempotencyService) {
+    public LedgerController(
+            LedgerService ledgerService,
+            IdempotencyService idempotencyService,
+            LedgerMetrics ledgerMetrics
+    ) {
         this.ledgerService = ledgerService;
         this.idempotencyService = idempotencyService;
+        this.ledgerMetrics = ledgerMetrics;
     }
 
     @PostMapping("/transfers")
@@ -59,6 +66,9 @@ public class LedgerController {
                 hash,
                 () -> ledgerService.transfer(request, idempotencyKey, hash, principal)
         );
+        if (!result.replayed()) {
+            ledgerMetrics.incrementTransfers();
+        }
         return toResponseEntity(result);
     }
 

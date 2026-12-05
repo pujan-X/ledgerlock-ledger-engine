@@ -15,10 +15,12 @@ import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.JwtTokenProvider;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -33,6 +35,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
     private final UserMapper userMapper;
+    private final AuditService auditService;
 
     public AuthService(
             UserRepository userRepository,
@@ -40,7 +43,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtTokenProvider jwtTokenProvider,
-            UserMapper userMapper
+            UserMapper userMapper,
+            AuditService auditService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -48,6 +52,7 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
         this.userMapper = userMapper;
+        this.auditService = auditService;
     }
 
     /**
@@ -72,17 +77,43 @@ public class AuthService {
                 Set.of(customerRole)
         );
         User saved = userRepository.save(user);
+        auditService.record(
+                saved.getEmail(),
+                "USER_REGISTERED",
+                "USER",
+                saved.getId().toString(),
+                Map.of("email", saved.getEmail())
+        );
         return issueTokens(saved);
     }
 
-    @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(normalizedEmail, request.password())
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(normalizedEmail, request.password())
+            );
+        } catch (AuthenticationException ex) {
+            auditService.recordNewTransaction(
+                    normalizedEmail,
+                    "LOGIN_FAILED",
+                    "USER",
+                    normalizedEmail,
+                    Map.of("email", normalizedEmail, "reason", ex.getClass().getSimpleName())
+            );
+            throw ex;
+        }
+
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new IllegalStateException("Authenticated user missing from database"));
+
+        auditService.recordNewTransaction(
+                user.getEmail(),
+                "LOGIN_SUCCESS",
+                "USER",
+                user.getId().toString(),
+                Map.of("email", user.getEmail())
+        );
         return issueTokens(user);
     }
 

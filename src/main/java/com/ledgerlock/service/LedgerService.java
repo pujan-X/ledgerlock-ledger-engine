@@ -22,6 +22,7 @@ import com.ledgerlock.exception.ReversalBalanceViolationException;
 import com.ledgerlock.exception.TransactionAlreadyReversedException;
 import com.ledgerlock.exception.TransactionReversalNotAllowedException;
 import com.ledgerlock.mapper.TransactionMapper;
+import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.TransactionRepository;
@@ -76,6 +77,7 @@ public class LedgerService {
     private final SettlementAccountService settlementAccountService;
     private final AuditService auditService;
     private final TransactionMapper transactionMapper;
+    private final LedgerMetrics ledgerMetrics;
 
     public LedgerService(
             AccountRepository accountRepository,
@@ -83,7 +85,8 @@ public class LedgerService {
             LedgerEntryRepository ledgerEntryRepository,
             SettlementAccountService settlementAccountService,
             AuditService auditService,
-            TransactionMapper transactionMapper
+            TransactionMapper transactionMapper,
+            LedgerMetrics ledgerMetrics
     ) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
@@ -91,6 +94,7 @@ public class LedgerService {
         this.settlementAccountService = settlementAccountService;
         this.auditService = auditService;
         this.transactionMapper = transactionMapper;
+        this.ledgerMetrics = ledgerMetrics;
     }
 
     @Transactional
@@ -546,6 +550,7 @@ public class LedgerService {
 
     private void assertSufficientFunds(Account debitAccount, BigDecimal amount) {
         if (!debitAccount.isAllowOverdraft() && debitAccount.getCachedBalance().compareTo(amount) < 0) {
+            ledgerMetrics.incrementInsufficientFunds();
             throw new InsufficientFundsException(
                     "Insufficient funds in account " + debitAccount.getId()
                             + ": available=" + debitAccount.getCachedBalance() + ", required=" + amount

@@ -8,6 +8,7 @@ import com.ledgerlock.exception.IdempotencyConflictException;
 import com.ledgerlock.exception.IdempotencyKeyReusedException;
 import com.ledgerlock.exception.TransactionAlreadyReversedException;
 import com.ledgerlock.mapper.TransactionMapper;
+import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.TransactionRepository;
 import org.slf4j.Logger;
@@ -51,6 +52,7 @@ public class IdempotencyService {
     private final TransactionMapper transactionMapper;
     private final TransactionTemplate readOnlyTxTemplate;
     private final Duration completedTtl;
+    private final LedgerMetrics ledgerMetrics;
 
     public IdempotencyService(
             StringRedisTemplate redisTemplate,
@@ -58,7 +60,8 @@ public class IdempotencyService {
             LedgerEntryRepository ledgerEntryRepository,
             TransactionMapper transactionMapper,
             PlatformTransactionManager transactionManager,
-            IdempotencyProperties properties
+            IdempotencyProperties properties,
+            LedgerMetrics ledgerMetrics
     ) {
         this.redisTemplate = redisTemplate;
         this.transactionRepository = transactionRepository;
@@ -68,9 +71,23 @@ public class IdempotencyService {
         this.readOnlyTxTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.readOnlyTxTemplate.setReadOnly(true);
         this.completedTtl = Duration.ofHours(properties.ttlHours());
+        this.ledgerMetrics = ledgerMetrics;
     }
 
     public IdempotentResult<TransactionResponse> execute(
+            UUID userId,
+            String rawIdempotencyKey,
+            String requestHash,
+            Supplier<TransactionResponse> operation
+    ) {
+        IdempotentResult<TransactionResponse> result = executeInternal(userId, rawIdempotencyKey, requestHash, operation);
+        if (result.replayed()) {
+            ledgerMetrics.incrementIdempotentReplays();
+        }
+        return result;
+    }
+
+    private IdempotentResult<TransactionResponse> executeInternal(
             UUID userId,
             String rawIdempotencyKey,
             String requestHash,
