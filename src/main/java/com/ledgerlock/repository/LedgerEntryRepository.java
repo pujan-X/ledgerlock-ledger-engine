@@ -46,6 +46,15 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
     @Query("SELECT COALESCE(SUM(e.amount), 0) FROM LedgerEntry e WHERE e.direction = :direction")
     BigDecimal sumAmountByDirection(@Param("direction") EntryDirection direction);
 
+    @Query("""
+            SELECT COUNT(e) > 0
+            FROM LedgerEntry e
+            JOIN Account a ON e.accountId = a.id
+            WHERE e.transactionId = :transactionId
+              AND a.ownerId = :ownerId
+            """)
+    boolean isTransactionVisibleToOwner(@Param("transactionId") UUID transactionId, @Param("ownerId") UUID ownerId);
+
     interface AccountComputedBalance {
         UUID getAccountId();
 

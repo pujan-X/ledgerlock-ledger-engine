@@ -5,9 +5,12 @@ import com.ledgerlock.domain.enums.AccountType;
 import com.ledgerlock.domain.enums.UserRole;
 import com.ledgerlock.dto.request.CreateAccountRequest;
 import com.ledgerlock.dto.response.AccountResponse;
+import com.ledgerlock.dto.response.BalanceResponse;
 import com.ledgerlock.exception.InvalidCurrencyException;
 import com.ledgerlock.mapper.AccountMapper;
+import com.ledgerlock.mapper.TransactionMapper;
 import com.ledgerlock.repository.AccountRepository;
+import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.LedgerUserPrincipal;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,13 +42,23 @@ class AccountServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private LedgerEntryRepository ledgerEntryRepository;
+
+    @Mock
     private AuditService auditService;
 
     private AccountService accountService;
 
     @BeforeEach
     void setUp() {
-        accountService = new AccountService(accountRepository, userRepository, auditService, new AccountMapper());
+        accountService = new AccountService(
+                accountRepository,
+                userRepository,
+                ledgerEntryRepository,
+                auditService,
+                new AccountMapper(),
+                new TransactionMapper()
+        );
     }
 
     @Test
@@ -141,5 +155,30 @@ class AccountServiceTest {
         AccountResponse response = accountService.getAccount(accountId, admin);
         assertThat(response.id()).isEqualTo(accountId);
         assertThat(response.ownerId()).isEqualTo(ownerId);
+    }
+
+    @Test
+    void getAccountBalanceSupportsCachedAndComputedModes() {
+        UUID ownerId = UUID.randomUUID();
+        UUID accountId = UUID.randomUUID();
+        Account account = new Account(accountId, ownerId, "Wallet", AccountType.CUSTOMER_WALLET, "USD", false);
+        account.applyCredit(new BigDecimal("150.00"));
+        when(accountRepository.findById(accountId)).thenReturn(Optional.of(account));
+        when(ledgerEntryRepository.computeBalanceByAccountId(accountId)).thenReturn(new BigDecimal("150.00"));
+
+        LedgerUserPrincipal owner = new LedgerUserPrincipal(
+                ownerId, "alice@ledgerlock.dev", "", true, Set.of(UserRole.CUSTOMER)
+        );
+
+        BalanceResponse cached = accountService.getAccountBalance(accountId, "cached", owner);
+        BalanceResponse computed = accountService.getAccountBalance(accountId, "computed", owner);
+
+        assertThat(cached.balance()).isEqualByComparingTo("150.0000");
+        assertThat(cached.mode()).isEqualTo("cached");
+        assertThat(computed.balance()).isEqualByComparingTo("150.0000");
+        assertThat(computed.mode()).isEqualTo("computed");
+
+        assertThatThrownBy(() -> accountService.getAccountBalance(accountId, "invalid", owner))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

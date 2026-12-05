@@ -1,23 +1,34 @@
 package com.ledgerlock.service;
 
 import com.ledgerlock.domain.entity.Account;
+import com.ledgerlock.domain.entity.LedgerEntry;
 import com.ledgerlock.domain.enums.AccountType;
 import com.ledgerlock.dto.request.CreateAccountRequest;
 import com.ledgerlock.dto.response.AccountResponse;
+import com.ledgerlock.dto.response.BalanceResponse;
+import com.ledgerlock.dto.response.LedgerEntryResponse;
 import com.ledgerlock.dto.response.PageResponse;
+import com.ledgerlock.exception.AccountNotFoundException;
 import com.ledgerlock.exception.InvalidCurrencyException;
 import com.ledgerlock.exception.ResourceNotFoundException;
 import com.ledgerlock.mapper.AccountMapper;
+import com.ledgerlock.mapper.TransactionMapper;
 import com.ledgerlock.repository.AccountRepository;
+import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.LedgerUserPrincipal;
 import com.ledgerlock.validation.IsoCurrencyValidator;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -27,19 +38,25 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
+    private final LedgerEntryRepository ledgerEntryRepository;
     private final AuditService auditService;
     private final AccountMapper accountMapper;
+    private final TransactionMapper transactionMapper;
 
     public AccountService(
             AccountRepository accountRepository,
             UserRepository userRepository,
+            LedgerEntryRepository ledgerEntryRepository,
             AuditService auditService,
-            AccountMapper accountMapper
+            AccountMapper accountMapper,
+            TransactionMapper transactionMapper
     ) {
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
+        this.ledgerEntryRepository = ledgerEntryRepository;
         this.auditService = auditService;
         this.accountMapper = accountMapper;
+        this.transactionMapper = transactionMapper;
     }
 
     @Transactional
@@ -81,14 +98,54 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountResponse getAccount(UUID accountId, LedgerUserPrincipal principal) {
+        Account account = loadAndAuthorizeAccount(accountId, principal);
+        return accountMapper.toResponse(account);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<LedgerEntryResponse> getAccountEntries(
+            UUID accountId,
+            Pageable pageable,
+            LedgerUserPrincipal principal
+    ) {
+        loadAndAuthorizeAccount(accountId, principal);
+        Pageable unsortedPage = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        Page<LedgerEntry> page = ledgerEntryRepository.findByAccountIdOrderByCreatedAtDescIdDesc(accountId, unsortedPage);
+        return PageResponse.from(page.map(transactionMapper::toEntryResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public BalanceResponse getAccountBalance(UUID accountId, String mode, LedgerUserPrincipal principal) {
+        Account account = loadAndAuthorizeAccount(accountId, principal);
+        String normalizedMode = (mode == null || mode.isBlank()) ? "cached" : mode.trim().toLowerCase();
+
+        BigDecimal balance;
+        switch (normalizedMode) {
+            case "cached" -> balance = account.getCachedBalance();
+            case "computed" -> balance = ledgerEntryRepository.computeBalanceByAccountId(accountId)
+                    .setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
+            default -> throw new IllegalArgumentException(
+                    "Invalid balance mode '" + mode + "'. Supported modes: cached, computed"
+            );
+        }
+
+        return new BalanceResponse(
+                account.getId(),
+                account.getCurrency(),
+                balance,
+                normalizedMode,
+                OffsetDateTime.now(ZoneOffset.UTC)
+        );
+    }
+
+    private Account loadAndAuthorizeAccount(UUID accountId, LedgerUserPrincipal principal) {
         Account account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + accountId));
+                .orElseThrow(() -> new AccountNotFoundException("Account not found: " + accountId));
 
         if (!principal.isAdmin() && !account.getOwnerId().equals(principal.getUserId())) {
             throw new AccessDeniedException("You do not have permission to access account " + accountId);
         }
-
-        return accountMapper.toResponse(account);
+        return account;
     }
 
     @Transactional(readOnly = true)

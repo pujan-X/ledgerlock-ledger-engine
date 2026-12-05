@@ -19,12 +19,25 @@ public class AuditService {
         this.auditLogRepository = auditLogRepository;
     }
 
+    public static String currentRequestId() {
+        String requestId = MDC.get("requestId");
+        return (requestId == null || requestId.isBlank()) ? UUID.randomUUID().toString() : requestId;
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(String actor, String action, String entity, String entityId, Map<String, Object> payload) {
-        String requestId = MDC.get("requestId");
-        if (requestId == null || requestId.isBlank()) {
-            requestId = UUID.randomUUID().toString();
-        }
+        record(currentRequestId(), actor, action, entity, entityId, payload);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void record(
+            String requestId,
+            String actor,
+            String action,
+            String entity,
+            String entityId,
+            Map<String, Object> payload
+    ) {
         AuditLog entry = new AuditLog(requestId, actor, action, entity, entityId, payload);
         auditLogRepository.save(entry);
     }

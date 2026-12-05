@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -20,6 +21,31 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
     Page<Account> findByOwnerId(UUID ownerId, Pageable pageable);
 
     Optional<Account> findFirstByTypeAndCurrencyAndAllowOverdraftTrue(AccountType type, String currency);
+
+    /**
+     * Scalar projection used to discover an account's immutable currency without loading the
+     * Account entity into Hibernate's first-level cache prior to acquiring PESSIMISTIC_WRITE.
+     */
+    @Query("SELECT a.currency FROM Account a WHERE a.id = :id")
+    Optional<String> findCurrencyById(@Param("id") UUID id);
+
+    /**
+     * Inserts the per-currency system settlement account idempotently using PostgreSQL
+     * ON CONFLICT DO NOTHING so concurrent first-time deposits/withdrawals never race or
+     * poison the caller's transaction.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            INSERT INTO accounts (id, owner_id, name, type, currency, cached_balance, allow_overdraft, status, created_at, version)
+            VALUES (:id, :ownerId, :name, 'ASSET', :currency, 0.0000, TRUE, 'ACTIVE', NOW(), 0)
+            ON CONFLICT DO NOTHING
+            """, nativeQuery = true)
+    int insertSystemSettlementIfAbsent(
+            @Param("id") UUID id,
+            @Param("ownerId") UUID ownerId,
+            @Param("name") String name,
+            @Param("currency") String currency
+    );
 
     /**
      * Acquires a pessimistic write lock (SELECT ... FOR UPDATE) on a single account.

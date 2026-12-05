@@ -50,6 +50,7 @@ class LedgerEntryAndTransactionTest {
     void transactionMarkReversedTransitionsOnlyFromPosted() {
         Transaction tx = new Transaction(
                 UUID.randomUUID(),
+                UUID.randomUUID(),
                 "idem-1",
                 "hash-1",
                 TransactionType.TRANSFER,

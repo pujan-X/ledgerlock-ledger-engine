@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -16,13 +17,22 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = "transactions")
+@Table(
+        name = "transactions",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_transactions_initiated_by_idempotency_key",
+                columnNames = {"initiated_by", "idempotency_key"}
+        )
+)
 public class Transaction {
 
     @Id
     private UUID id;
 
-    @Column(name = "idempotency_key", nullable = false, unique = true, updatable = false, length = 128)
+    @Column(name = "initiated_by", nullable = false, updatable = false)
+    private UUID initiatedBy;
+
+    @Column(name = "idempotency_key", nullable = false, updatable = false, length = 128)
     private String idempotencyKey;
 
     @Column(name = "request_hash", nullable = false, updatable = false, length = 64)
@@ -56,6 +66,7 @@ public class Transaction {
 
     public Transaction(
             UUID id,
+            UUID initiatedBy,
             String idempotencyKey,
             String requestHash,
             TransactionType type,
@@ -66,6 +77,7 @@ public class Transaction {
             String requestId
     ) {
         this.id = Objects.requireNonNull(id, "id must not be null");
+        this.initiatedBy = Objects.requireNonNull(initiatedBy, "initiatedBy must not be null");
         this.idempotencyKey = Objects.requireNonNull(idempotencyKey, "idempotencyKey must not be null");
         this.requestHash = Objects.requireNonNull(requestHash, "requestHash must not be null");
         this.type = Objects.requireNonNull(type, "type must not be null");
@@ -95,6 +107,10 @@ public class Transaction {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getInitiatedBy() {
+        return initiatedBy;
     }
 
     public String getIdempotencyKey() {

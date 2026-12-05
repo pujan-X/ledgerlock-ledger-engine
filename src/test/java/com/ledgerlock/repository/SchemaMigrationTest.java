@@ -82,6 +82,7 @@ class SchemaMigrationTest {
         transactionTemplate.executeWithoutResult(status -> {
             transactionRepository.save(new Transaction(
                     txId,
+                    ownerId,
                     "idem-" + txId,
                     "hash-abc",
                     TransactionType.DEPOSIT,
@@ -113,6 +114,7 @@ class SchemaMigrationTest {
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
             transactionRepository.save(new Transaction(
                     badTxId,
+                    ownerId,
                     "idem-" + badTxId,
                     "hash-bad",
                     TransactionType.TRANSFER,
