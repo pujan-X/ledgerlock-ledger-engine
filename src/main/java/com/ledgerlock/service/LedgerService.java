@@ -584,15 +584,6 @@ public class LedgerService {
     }
 
     private String validateIdempotencyKey(String idempotencyKey) {
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new IllegalArgumentException("Idempotency-Key header must not be blank");
-        }
-        String trimmed = idempotencyKey.trim();
-        if (trimmed.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Idempotency-Key header must not exceed " + MAX_IDEMPOTENCY_KEY_LENGTH + " characters"
-            );
-        }
-        return trimmed;
+        return IdempotencyService.validateKey(idempotencyKey);
     }
 }

@@ -89,6 +89,7 @@ class ReconciliationServiceTest {
         assertThat(report.status()).isEqualTo(ReconciliationStatus.DRIFT_DETECTED);
         assertThat(report.accountsChecked()).isEqualTo(1050);
         assertThat(report.mismatchedAccounts()).isEqualTo(1050);
+        assertThat(report.totalDiscrepancyCount()).isEqualTo(1050);
         assertThat(report.discrepancies()).hasSize(ReconciliationService.MAX_STORED_DISCREPANCIES);
     }
 }

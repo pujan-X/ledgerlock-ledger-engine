@@ -1,0 +1,43 @@
+# LedgerLock Security Architecture & Threat Model
+
+## 1. Threat Model
+
+### Protected Assets
+- **Double-entry ledger integrity**: `ledger_entries` history and `accounts.cached_balance` accuracy.
+- **Customer & system funds**: preventing unauthorized withdrawals/transfers, negative balances, and double spending.
+- **Authentication & session material**: user credentials (`BCrypt` hashes), JWT signing secret (`HMAC-SHA256`), and refresh token families.
+- **Audit trail**: immutable forensic log of account creation, money movements, reversals, auth events, and reconciliation runs.
+
+### Trust Boundaries
+1. **Unauthenticated Internet -> API Edge**: untrusted HTTP inputs, headers (`X-Request-ID`, `Idempotency-Key`), and credentials.
+2. **Authenticated Customer -> Ledger Engine**: untrusted account IDs (`IDOR` / cross-tenant tampering), concurrent retries, and parameter manipulation.
+3. **Application -> PostgreSQL / Redis**: Redis is an accelerator and distributed lock/cache; PostgreSQL is the authoritative source of truth.
+
+---
+
+## 2. Implemented Protections
+
+| Threat | Mitigation |
+| :--- | :--- |
+| **SQL Injection** | Spring Data JPA / parameterized JPQL & native queries (`:param` bindings); zero string-concatenated SQL. |
+| **IDOR / Cross-Account Access** | Every account, balance, statement, transfer, deposit, withdrawal, and transaction query enforces `ownerId == caller.userId` (or `ADMIN`). Unauthorized access returns `403 Forbidden` (not `404`). Customers cannot create non-wallet accounts (`ASSET`, `EQUITY`, etc.) or transact directly on system settlement accounts. |
+| **Privilege Escalation** | Self-registration (`POST /api/v1/auth/register`) ignores any role field and always assigns `CUSTOMER`. The first `ADMIN` is seeded only from environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Admin endpoints (`/api/v1/admin/**`, `/actuator/**` except health) require `ROLE_ADMIN`. |
+| **Replay & Duplicate Charges** | `Idempotency-Key` validated (`^[A-Za-z0-9_-]{3,64}$`), scoped per `(initiated_by, idempotency_key)` in PostgreSQL and `idem:{userId}:{key}` in Redis with SHA-256 request payload fingerprinting (`422` on payload mismatch, `200` replay on identical retry). |
+| **Double Spend & Deadlocks** | `PESSIMISTIC_WRITE` (`SELECT ... FOR UPDATE`) acquired on affected accounts in a single `ORDER BY id ASC` query inside one `@Transactional` boundary, followed by post-lock validation (`ACTIVE` status, currency match, sufficient funds). |
+| **History Tampering** | `ledger_entries` and `audit_log` are marked `@Immutable` in JPA and protected by PostgreSQL `BEFORE UPDATE OR DELETE` triggers. Corrections are posted strictly as compensating `REVERSAL` transactions. `verify_transaction_balanced` deferred constraint trigger enforces `sum(debits) == sum(credits)` at commit. |
+| **Brute Force & Enumeration** | Bucket4j rate limiting (Redis-backed with fail-safe local in-memory fallback) on login by IP & email (`5/min`), money movement per user (`30/min`), and general API per IP (`120/min`). Temporary 15-minute account lockout after 5 failed logins (logged to `audit_log`). Unknown email, wrong password, and locked accounts execute dummy BCrypt verification and return identical `401` responses. Registration returns `202 Accepted` generically without revealing existing emails. |
+| **Weak Credentials & Secrets** | Passwords require >= 12 chars, reject bundled common passwords, and reject email/username substrings. `JWT_SECRET` has no default in config and must be >= 256 bits. `prod` profile rejects weak `ADMIN_PASSWORD` and disables Swagger by default. |
+| **HTTP & Parser Attacks** | HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, strict CSP (`default-src 'none'`), `Referrer-Policy: no-referrer`, `Cache-Control: no-store`. Explicit CORS allow-list (wildcards rejected at startup, credentials off). Request body capped at 64 KB and JSON nesting depth capped at 32. Page sizes capped at 100 and sort properties validated against an allow-list. |
+| **Log Data Leakage** | Passwords, tokens, Authorization headers, and full request bodies are never logged. Emails (`a***@domain.com`) and account IDs are masked in application logs. |
+
+---
+
+## 3. Known Limitations
+
+- **No Multi-Factor Authentication (MFA)**: Authentication relies on email/password + JWT; high-value actions do not yet require TOTP/WebAuthn step-up verification.
+- **Static HMAC JWT Secret**: Tokens are signed using a symmetric HMAC-SHA256 secret from `JWT_SECRET` rather than KMS/HSM-backed asymmetric keys with automated key rotation.
+- **Access Token Revocation Window**: Access tokens are stateless JWTs valid until their 15-minute expiration. `POST /api/v1/auth/logout` and refresh-token reuse detection revoke the refresh session immediately, preventing new access tokens from being minted, but an already-issued access token remains valid for up to 15 minutes.
+- **No Edge WAF / DDoS Mitigation**: Application-level Bucket4j rate limiting protects the service process, assuming an upstream reverse proxy / CDN / WAF (e.g., Cloudflare or Render edge) handles volumetric L3/L4/L7 floods and TLS termination.
+- **Account Lockout DoS Abuse**: Repeated-failure protection locks an account for 15 minutes after 5 failed login attempts. An attacker who knows a victim's email address can deliberately submit wrong passwords to temporarily lock the victim out—the standard trade-off of password lockouts. Per-IP rate limiting bounds brute-force spray volume, and lockouts expire automatically after 15 minutes.
+- **Non-Enumerating Registration UX Trade-Off**: `POST /api/v1/auth/register` always returns `202 Accepted` regardless of whether the email already exists so callers cannot enumerate registered accounts. Because a real user cannot immediately tell from the HTTP response whether signup succeeded or collided with an existing account, a production deployment should pair this with out-of-band email verification.
+- **Trusted Proxy IP Assumption**: Rate limiting inspects `request.getRemoteAddr()`, with `server.forward-headers-strategy=native` and `server.tomcat.remoteip.internal-proxies` (`TRUSTED_PROXY_REGEX`) configured so Tomcat's `RemoteIpValve` resolves `X-Forwarded-For` / `X-Forwarded-Proto` **only** when the immediate peer IP matches a trusted internal proxy CIDR (such as Render's reverse proxy). Spoofed `X-Forwarded-For` headers from untrusted clients are ignored.

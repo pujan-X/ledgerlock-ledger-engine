@@ -48,7 +48,10 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.admin.seed.password=AdminSecret123!",
         "ledgerlock.admin.seed.full-name=Outage Admin",
         "spring.data.redis.timeout=250ms",
-        "spring.datasource.hikari.connection-timeout=15000"
+        "spring.datasource.hikari.connection-timeout=15000",
+        "ledgerlock.rate-limit.login-per-ip-per-minute=200",
+        "ledgerlock.rate-limit.money-movement-per-user-per-minute=200",
+        "ledgerlock.rate-limit.api-per-ip-per-minute=1000"
 })
 class RedisOutageIdempotencyTest {
 
@@ -210,8 +213,20 @@ class RedisOutageIdempotencyTest {
                         """.formatted(email, fullName), regHeaders),
                 String.class
         );
-        assertThat(regResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        return objectMapper.readTree(regResp.getBody()).get("accessToken").asText();
+        assertThat(regResp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+
+        ResponseEntity<String> loginResp = restTemplate.postForEntity(
+                "/api/v1/auth/login",
+                new HttpEntity<>("""
+                        {
+                          "email": "%s",
+                          "password": "Password123!"
+                        }
+                        """.formatted(email), regHeaders),
+                String.class
+        );
+        assertThat(loginResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return objectMapper.readTree(loginResp.getBody()).get("accessToken").asText();
     }
 
     private UUID createWallet(String token, String name) throws Exception {

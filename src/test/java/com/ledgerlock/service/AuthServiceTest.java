@@ -1,25 +1,27 @@
 package com.ledgerlock.service;
 
 import com.ledgerlock.config.JwtProperties;
+import com.ledgerlock.config.RateLimitProperties;
 import com.ledgerlock.domain.entity.Role;
 import com.ledgerlock.domain.entity.User;
 import com.ledgerlock.domain.enums.UserRole;
 import com.ledgerlock.dto.request.RefreshTokenRequest;
 import com.ledgerlock.dto.request.RegisterRequest;
-import com.ledgerlock.dto.response.AuthResponse;
-import com.ledgerlock.exception.DuplicateResourceException;
+import com.ledgerlock.dto.response.RegistrationResponse;
 import com.ledgerlock.exception.InvalidTokenException;
 import com.ledgerlock.mapper.UserMapper;
 import com.ledgerlock.repository.RoleRepository;
 import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.JwtTokenProvider;
+import com.ledgerlock.security.RateLimiterService;
+import com.ledgerlock.security.RefreshTokenService;
+import com.ledgerlock.validation.PasswordPolicyValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -30,6 +32,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,7 +46,10 @@ class AuthServiceTest {
     private RoleRepository roleRepository;
 
     @Mock
-    private AuthenticationManager authenticationManager;
+    private RefreshTokenService refreshTokenService;
+
+    @Mock
+    private RateLimiterService rateLimiterService;
 
     @Mock
     private AuditService auditService;
@@ -62,8 +68,11 @@ class AuthServiceTest {
                 userRepository,
                 roleRepository,
                 passwordEncoder,
-                authenticationManager,
                 jwtTokenProvider,
+                refreshTokenService,
+                rateLimiterService,
+                new RateLimitProperties(5, 5, 30, 120, 5, 15),
+                new PasswordPolicyValidator(),
                 new UserMapper(),
                 auditService
         );
@@ -75,7 +84,7 @@ class AuthServiceTest {
         when(roleRepository.findByName(UserRole.CUSTOMER)).thenReturn(Optional.of(new Role(UserRole.CUSTOMER)));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        AuthResponse response = authService.register(
+        RegistrationResponse response = authService.register(
                 new RegisterRequest("  Alice@LedgerLock.dev ", "Alice Smith", "StrongPass123!")
         );
 
@@ -86,18 +95,19 @@ class AuthServiceTest {
         assertThat(saved.getEmail()).isEqualTo("alice@ledgerlock.dev");
         assertThat(passwordEncoder.matches("StrongPass123!", saved.getPasswordHash())).isTrue();
         assertThat(saved.getRoles()).extracting(Role::getName).containsExactly(UserRole.CUSTOMER);
-        assertThat(response.tokenType()).isEqualTo("Bearer");
-        assertThat(response.expiresInSeconds()).isEqualTo(900L);
-        assertThat(response.user().roles()).containsExactly(UserRole.CUSTOMER);
+        assertThat(response.status()).isEqualTo("ACCEPTED");
     }
 
     @Test
-    void registerRejectsDuplicateEmail() {
+    void registerReturnsIdenticalGenericResponseForDuplicateEmailWithoutCreatingDuplicate() {
         when(userRepository.existsByEmailIgnoreCase("dup@ledgerlock.dev")).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.register(
+        RegistrationResponse response = authService.register(
                 new RegisterRequest("dup@ledgerlock.dev", "Dup User", "StrongPass123!")
-        )).isInstanceOf(DuplicateResourceException.class);
+        );
+
+        assertThat(response).isEqualTo(RegistrationResponse.accepted());
+        verify(userRepository, never()).save(any());
     }
 
     @Test

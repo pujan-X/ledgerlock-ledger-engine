@@ -3,10 +3,14 @@ services:
     image: postgres:16-alpine
     container_name: ledgerlock-postgres
     restart: unless-stopped
+    user: "70:70"
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ledgerlock}
       POSTGRES_USER: ${POSTGRES_USER:-ledgerlock}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledgerlock}
+      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -22,6 +26,9 @@ services:
     image: redis:7-alpine
     container_name: ledgerlock-redis
     restart: unless-stopped
+    user: "999:999"
+    security_opt:
+      - no-new-privileges:true
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "${REDIS_PORT:-6379}:6379"

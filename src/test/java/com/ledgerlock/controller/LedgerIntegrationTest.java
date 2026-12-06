@@ -36,7 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {
         "ledgerlock.admin.seed.email=admin@ledgerlock.dev",
         "ledgerlock.admin.seed.password=AdminSecret123!",
-        "ledgerlock.admin.seed.full-name=Root Admin"
+        "ledgerlock.admin.seed.full-name=Root Admin",
+        "ledgerlock.rate-limit.login-per-ip-per-minute=100",
+        "ledgerlock.rate-limit.api-per-ip-per-minute=500"
 })
 class LedgerIntegrationTest {
 
@@ -278,7 +280,7 @@ class LedgerIntegrationTest {
     }
 
     private String registerAndGetToken(String email, String fullName) throws Exception {
-        MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -287,9 +289,8 @@ class LedgerIntegrationTest {
                                   "password": "Password123!"
                                 }
                                 """.formatted(email, fullName)))
-                .andExpect(status().isCreated())
-                .andReturn();
-        return objectMapper.readTree(res.getResponse().getContentAsString()).get("accessToken").asText();
+                .andExpect(status().isAccepted());
+        return loginAndGetToken(email, "Password123!");
     }
 
     private String loginAndGetToken(String email, String password) throws Exception {

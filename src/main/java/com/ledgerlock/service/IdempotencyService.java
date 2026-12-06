@@ -6,11 +6,13 @@ import com.ledgerlock.domain.entity.Transaction;
 import com.ledgerlock.dto.response.TransactionResponse;
 import com.ledgerlock.exception.IdempotencyConflictException;
 import com.ledgerlock.exception.IdempotencyKeyReusedException;
+import com.ledgerlock.exception.InvalidIdempotencyKeyException;
 import com.ledgerlock.exception.TransactionAlreadyReversedException;
 import com.ledgerlock.mapper.TransactionMapper;
 import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.TransactionRepository;
+import com.ledgerlock.util.LogMasker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -26,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * Dual-layer idempotency coordinator combining a Redis {@code SET NX} fast path with PostgreSQL's
@@ -44,7 +47,7 @@ public class IdempotencyService {
     private static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
     private static final String STATUS_COMPLETED = "COMPLETED";
     private static final Duration IN_PROGRESS_TTL = Duration.ofSeconds(60);
-    private static final int MAX_KEY_LENGTH = 128;
+    public static final Pattern IDEMPOTENCY_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{3,64}$");
 
     private final StringRedisTemplate redisTemplate;
     private final TransactionRepository transactionRepository;
@@ -124,8 +127,8 @@ public class IdempotencyService {
                 }
             }
         } catch (DataAccessException ex) {
-            log.warn("Redis unavailable during idempotency check for key '{}'; falling back to PostgreSQL",
-                    redisKey, ex);
+            log.warn("Redis unavailable during idempotency check for user={}; falling back to PostgreSQL",
+                    LogMasker.maskId(userId), ex);
             acquiredRedisLock = false;
         }
 
@@ -267,13 +270,15 @@ public class IdempotencyService {
         }
     }
 
-    private String validateKey(String rawKey) {
+    public static String validateKey(String rawKey) {
         if (rawKey == null || rawKey.isBlank()) {
-            throw new IllegalArgumentException("Idempotency-Key header must not be blank");
+            throw new InvalidIdempotencyKeyException("Idempotency-Key header must not be blank");
         }
         String trimmed = rawKey.trim();
-        if (trimmed.length() > MAX_KEY_LENGTH) {
-            throw new IllegalArgumentException("Idempotency-Key header must not exceed " + MAX_KEY_LENGTH + " characters");
+        if (!IDEMPOTENCY_KEY_PATTERN.matcher(trimmed).matches()) {
+            throw new InvalidIdempotencyKeyException(
+                    "Idempotency-Key must be 3-64 characters matching [A-Za-z0-9_-]"
+            );
         }
         return trimmed;
     }

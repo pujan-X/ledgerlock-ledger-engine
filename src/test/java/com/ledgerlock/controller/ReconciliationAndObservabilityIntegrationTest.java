@@ -60,7 +60,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "ledgerlock.admin.seed.email=admin.phase5@ledgerlock.dev",
         "ledgerlock.admin.seed.password=AdminSecret123!",
         "ledgerlock.admin.seed.full-name=Phase5 Admin",
-        "spring.datasource.hikari.connection-timeout=15000"
+        "spring.datasource.hikari.connection-timeout=15000",
+        "ledgerlock.rate-limit.login-per-ip-per-minute=200",
+        "ledgerlock.rate-limit.login-per-email-per-minute=200",
+        "ledgerlock.rate-limit.api-per-ip-per-minute=1000"
 })
 class ReconciliationAndObservabilityIntegrationTest {
 
@@ -472,8 +475,8 @@ class ReconciliationAndObservabilityIntegrationTest {
                         """.formatted(email, fullName), headers),
                 String.class
         );
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        return objectMapper.readTree(resp.getBody()).get("accessToken").asText();
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        return loginAndGetToken(email, "Password123!");
     }
 
     private String loginAndGetToken(String email, String password) throws Exception {

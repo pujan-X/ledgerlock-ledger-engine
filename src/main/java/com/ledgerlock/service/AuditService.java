@@ -5,10 +5,10 @@ import com.ledgerlock.dto.response.AuditLogResponse;
 import com.ledgerlock.dto.response.PageResponse;
 import com.ledgerlock.filter.RequestIdFilter;
 import com.ledgerlock.repository.AuditLogRepository;
+import com.ledgerlock.util.PaginationUtils;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.MDC;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -19,12 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class AuditService {
 
-    public static final int MAX_AUDIT_PAGE_SIZE = 100;
+    private static final Set<String> ALLOWED_AUDIT_SORT_FIELDS =
+            Set.of("createdAt", "id", "action", "entity");
 
     private final AuditLogRepository auditLogRepository;
 
@@ -78,10 +80,9 @@ public class AuditService {
             String requestId,
             Pageable pageable
     ) {
-        int cappedSize = Math.min(Math.max(1, pageable.getPageSize()), MAX_AUDIT_PAGE_SIZE);
-        Pageable bounded = PageRequest.of(
-                pageable.getPageNumber(),
-                cappedSize,
+        Pageable bounded = PaginationUtils.sanitize(
+                pageable,
+                ALLOWED_AUDIT_SORT_FIELDS,
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))
         );
 

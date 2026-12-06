@@ -5,6 +5,7 @@ import com.ledgerlock.domain.entity.User;
 import com.ledgerlock.domain.enums.UserRole;
 import com.ledgerlock.repository.RoleRepository;
 import com.ledgerlock.repository.UserRepository;
+import com.ledgerlock.util.LogMasker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -53,12 +54,12 @@ public class AdminBootstrapInitializer implements ApplicationRunner {
 
         String normalizedEmail = properties.email().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            log.debug("Seeded admin user '{}' already exists", normalizedEmail);
+            log.debug("Seeded admin user '{}' already exists", LogMasker.maskEmail(normalizedEmail));
             return;
         }
 
-        if (properties.password().length() < 8) {
-            throw new IllegalStateException("ADMIN_PASSWORD must be at least 8 characters long");
+        if (properties.password().length() < 12) {
+            throw new IllegalStateException("ADMIN_PASSWORD must be at least 12 characters long");
         }
 
         Role adminRole = roleRepository.findByName(UserRole.ADMIN)
@@ -76,6 +77,6 @@ public class AdminBootstrapInitializer implements ApplicationRunner {
                 Set.of(adminRole)
         );
         userRepository.save(admin);
-        log.info("Bootstrapped initial ADMIN user '{}'", normalizedEmail);
+        log.info("Bootstrapped initial ADMIN user '{}'", LogMasker.maskEmail(normalizedEmail));
     }
 }

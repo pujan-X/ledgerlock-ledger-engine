@@ -27,6 +27,7 @@ public class JwtTokenProvider {
     private static final String CLAIM_EMAIL = "email";
     private static final String CLAIM_ROLES = "roles";
     private static final String CLAIM_TOKEN_TYPE = "token_type";
+    private static final String CLAIM_FAMILY_ID = "fid";
     private static final String TOKEN_TYPE_ACCESS = "ACCESS";
     private static final String TOKEN_TYPE_REFRESH = "REFRESH";
 
@@ -70,10 +71,15 @@ public class JwtTokenProvider {
     }
 
     public String generateRefreshToken(User user) {
+        return generateRefreshToken(user, UUID.randomUUID(), UUID.randomUUID().toString());
+    }
+
+    public String generateRefreshToken(User user, UUID familyId, String jti) {
         Instant now = Instant.now();
         return Jwts.builder()
-                .id(UUID.randomUUID().toString())
+                .id(jti)
                 .subject(user.getId().toString())
+                .claim(CLAIM_FAMILY_ID, familyId.toString())
                 .claim(CLAIM_TOKEN_TYPE, TOKEN_TYPE_REFRESH)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(refreshExpirationMs)))
@@ -87,7 +93,7 @@ public class JwtTokenProvider {
         if (!TOKEN_TYPE_ACCESS.equals(tokenType)) {
             throw new InvalidTokenException("Token is not an access token");
         }
-        UUID userId = parseUserId(claims.getSubject());
+        UUID userId = parseUuid(claims.getSubject(), "Invalid JWT subject");
         String email = claims.get(CLAIM_EMAIL, String.class);
         List<?> rawRoles = claims.get(CLAIM_ROLES, List.class);
         if (email == null || rawRoles == null || rawRoles.isEmpty()) {
@@ -102,12 +108,22 @@ public class JwtTokenProvider {
     }
 
     public UUID parseRefreshTokenUserId(String token) {
+        return parseRefreshToken(token).userId();
+    }
+
+    public RefreshTokenClaims parseRefreshToken(String token) {
         Claims claims = parseSignedClaims(token);
         String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
         if (!TOKEN_TYPE_REFRESH.equals(tokenType)) {
             throw new InvalidTokenException("Token is not a refresh token");
         }
-        return parseUserId(claims.getSubject());
+        UUID userId = parseUuid(claims.getSubject(), "Invalid JWT subject");
+        UUID familyId = parseUuid(claims.get(CLAIM_FAMILY_ID, String.class), "Missing refresh token family id");
+        String jti = claims.getId();
+        if (jti == null || jti.isBlank()) {
+            throw new InvalidTokenException("Missing refresh token id");
+        }
+        return new RefreshTokenClaims(userId, familyId, jti);
     }
 
     public long getAccessExpirationSeconds() {
@@ -126,11 +142,14 @@ public class JwtTokenProvider {
         }
     }
 
-    private UUID parseUserId(String subject) {
+    private UUID parseUuid(String raw, String errorMessage) {
         try {
-            return UUID.fromString(subject);
+            return UUID.fromString(raw);
         } catch (IllegalArgumentException | NullPointerException ex) {
-            throw new InvalidTokenException("Invalid JWT subject");
+            throw new InvalidTokenException(errorMessage);
         }
+    }
+
+    public record RefreshTokenClaims(UUID userId, UUID familyId, String jti) {
     }
 }

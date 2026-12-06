@@ -38,7 +38,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "ledgerlock.admin.seed.email=admin@ledgerlock.dev",
         "ledgerlock.admin.seed.password=AdminSecret123!",
         "ledgerlock.admin.seed.full-name=Root Admin",
-        "management.health.redis.enabled=false"
+        "management.health.redis.enabled=false",
+        "spring.data.redis.timeout=250ms",
+        "ledgerlock.rate-limit.login-per-ip-per-minute=100",
+        "ledgerlock.rate-limit.api-per-ip-per-minute=500"
 })
 class AuthAndAccountIntegrationTest {
 
@@ -83,21 +86,14 @@ class AuthAndAccountIntegrationTest {
                 }
                 """;
 
-        MvcResult regResult = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerPayload))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.expiresInSeconds").value(900))
-                .andExpect(jsonPath("$.user.roles[0]").value("CUSTOMER"))
-                .andReturn();
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
 
-        JsonNode regJson = objectMapper.readTree(regResult.getResponse().getContentAsString());
-        String refreshToken = regJson.get("refreshToken").asText();
-        String accessToken = regJson.get("accessToken").asText();
-
-        // Login succeeds with BCrypt-verified credentials
-        mockMvc.perform(post("/api/v1/auth/login")
+        // Login succeeds with BCrypt-verified credentials and issues CUSTOMER-only tokens
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -106,7 +102,15 @@ class AuthAndAccountIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.expiresInSeconds").value(900))
+                .andExpect(jsonPath("$.user.roles[0]").value("CUSTOMER"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn();
+
+        JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
+        String refreshToken = loginJson.get("refreshToken").asText();
+        String accessToken = loginJson.get("accessToken").asText();
 
         // Refresh returns a new access token
         mockMvc.perform(post("/api/v1/auth/refresh")
@@ -286,7 +290,7 @@ class AuthAndAccountIntegrationTest {
     }
 
     private String registerAndGetToken(String email, String fullName) throws Exception {
-        MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -295,9 +299,8 @@ class AuthAndAccountIntegrationTest {
                                   "password": "Password123!"
                                 }
                                 """.formatted(email, fullName)))
-                .andExpect(status().isCreated())
-                .andReturn();
-        return objectMapper.readTree(res.getResponse().getContentAsString()).get("accessToken").asText();
+                .andExpect(status().isAccepted());
+        return loginAndGetToken(email, "Password123!");
     }
 
     private String loginAndGetToken(String email, String password) throws Exception {

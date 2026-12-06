@@ -40,6 +40,9 @@ public class ReconciliationReport {
     @Column(name = "mismatched_accounts", nullable = false, updatable = false)
     private int mismatchedAccounts;
 
+    @Column(name = "total_discrepancy_count", nullable = false, updatable = false)
+    private int totalDiscrepancyCount;
+
     @Column(name = "unbalanced_transactions", nullable = false, updatable = false)
     private int unbalancedTransactions;
 
@@ -77,6 +80,7 @@ public class ReconciliationReport {
             ReconciliationStatus status,
             int accountsChecked,
             int mismatchedAccounts,
+            int totalDiscrepancyCount,
             int unbalancedTransactions,
             BigDecimal totalDebits,
             BigDecimal totalCredits,
@@ -90,6 +94,7 @@ public class ReconciliationReport {
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.accountsChecked = accountsChecked;
         this.mismatchedAccounts = mismatchedAccounts;
+        this.totalDiscrepancyCount = totalDiscrepancyCount;
         this.unbalancedTransactions = unbalancedTransactions;
         this.totalDebits = Objects.requireNonNull(totalDebits, "totalDebits must not be null")
                 .setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
@@ -126,6 +131,10 @@ public class ReconciliationReport {
 
     public int getMismatchedAccounts() {
         return mismatchedAccounts;
+    }
+
+    public int getTotalDiscrepancyCount() {
+        return totalDiscrepancyCount;
     }
 
     public int getUnbalancedTransactions() {

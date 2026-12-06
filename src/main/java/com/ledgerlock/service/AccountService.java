@@ -17,10 +17,12 @@ import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.LedgerUserPrincipal;
+import com.ledgerlock.util.PaginationUtils;
 import com.ledgerlock.validation.IsoCurrencyValidator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,10 +33,16 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class AccountService {
+
+    private static final Set<String> ALLOWED_ACCOUNT_SORT_FIELDS =
+            Set.of("createdAt", "name", "currency", "type", "status", "cachedBalance");
+    private static final Set<String> ALLOWED_ENTRY_SORT_FIELDS =
+            Set.of("createdAt", "id", "amount", "direction");
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
@@ -109,7 +117,12 @@ public class AccountService {
             LedgerUserPrincipal principal
     ) {
         loadAndAuthorizeAccount(accountId, principal);
-        Pageable unsortedPage = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        Pageable sanitized = PaginationUtils.sanitize(
+                pageable,
+                ALLOWED_ENTRY_SORT_FIELDS,
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))
+        );
+        Pageable unsortedPage = PageRequest.of(sanitized.getPageNumber(), sanitized.getPageSize());
         Page<LedgerEntry> page = ledgerEntryRepository.findByAccountIdOrderByCreatedAtDescIdDesc(accountId, unsortedPage);
         return PageResponse.from(page.map(transactionMapper::toEntryResponse));
     }
@@ -150,9 +163,14 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public PageResponse<AccountResponse> listAccounts(Pageable pageable, LedgerUserPrincipal principal) {
+        Pageable sanitized = PaginationUtils.sanitize(
+                pageable,
+                ALLOWED_ACCOUNT_SORT_FIELDS,
+                Sort.by(Sort.Order.desc("createdAt"))
+        );
         Page<Account> page = principal.isAdmin()
-                ? accountRepository.findAll(pageable)
-                : accountRepository.findByOwnerId(principal.getUserId(), pageable);
+                ? accountRepository.findAll(sanitized)
+                : accountRepository.findByOwnerId(principal.getUserId(), sanitized);
         return PageResponse.from(page.map(accountMapper::toResponse));
     }
 

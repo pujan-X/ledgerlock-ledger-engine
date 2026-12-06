@@ -52,7 +52,11 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.admin.seed.email=admin.phase4@ledgerlock.dev",
         "ledgerlock.admin.seed.password=AdminSecret123!",
         "ledgerlock.admin.seed.full-name=Phase4 Admin",
-        "spring.datasource.hikari.connection-timeout=15000"
+        "spring.datasource.hikari.connection-timeout=15000",
+        "ledgerlock.rate-limit.login-per-ip-per-minute=200",
+        "ledgerlock.rate-limit.login-per-email-per-minute=200",
+        "ledgerlock.rate-limit.money-movement-per-user-per-minute=200",
+        "ledgerlock.rate-limit.api-per-ip-per-minute=1000"
 })
 class IdempotencyAndReversalIntegrationTest {
 
@@ -621,12 +625,8 @@ class IdempotencyAndReversalIntegrationTest {
                         """.formatted(email, fullName), headers),
                 String.class
         );
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        JsonNode json = objectMapper.readTree(resp.getBody());
-        return new AuthSession(
-                UUID.fromString(json.get("user").get("id").asText()),
-                json.get("accessToken").asText()
-        );
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        return login(email, "Password123!");
     }
 
     private AuthSession login(String email, String password) throws Exception {

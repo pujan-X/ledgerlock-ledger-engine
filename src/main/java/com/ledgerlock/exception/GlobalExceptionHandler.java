@@ -195,6 +195,55 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
     }
 
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ProblemDetail> handleRateLimitExceeded(
+            RateLimitExceededException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = buildProblem(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "rate-limited",
+                "Too Many Requests",
+                "RATE_LIMITED",
+                ex.getMessage(),
+                request
+        );
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(problem);
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ProblemDetail handlePayloadTooLarge(PayloadTooLargeException ex, HttpServletRequest request) {
+        return buildProblem(
+                HttpStatus.PAYLOAD_TOO_LARGE,
+                "payload-too-large",
+                "Payload Too Large",
+                "PAYLOAD_TOO_LARGE",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(WeakPasswordException.class)
+    public ProblemDetail handleWeakPassword(WeakPasswordException ex, HttpServletRequest request) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST, "weak-password", "Bad Request", "WEAK_PASSWORD", ex.getMessage(), request
+        );
+    }
+
+    @ExceptionHandler(InvalidIdempotencyKeyException.class)
+    public ProblemDetail handleInvalidIdempotencyKey(InvalidIdempotencyKeyException ex, HttpServletRequest request) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "invalid-idempotency-key",
+                "Bad Request",
+                "INVALID_IDEMPOTENCY_KEY",
+                ex.getMessage(),
+                request
+        );
+    }
+
     @ExceptionHandler(InvalidAmountException.class)
     public ProblemDetail handleInvalidAmount(InvalidAmountException ex, HttpServletRequest request) {
         return buildProblem(
@@ -218,8 +267,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({InvalidTokenException.class, BadCredentialsException.class, DisabledException.class, AuthenticationException.class})
     public ProblemDetail handleAuthenticationError(Exception ex, HttpServletRequest request) {
+        String detail = (ex instanceof BadCredentialsException || ex instanceof DisabledException)
+                ? "Invalid email or password"
+                : ex.getMessage();
         return buildProblem(
-                HttpStatus.UNAUTHORIZED, "unauthorized", "Unauthorized", "UNAUTHORIZED", ex.getMessage(), request
+                HttpStatus.UNAUTHORIZED, "unauthorized", "Unauthorized", "UNAUTHORIZED", detail, request
         );
     }
 
@@ -280,6 +332,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request
     ) {
+        Throwable current = ex.getCause();
+        while (current != null) {
+            if (current instanceof PayloadTooLargeException ptl) {
+                ProblemDetail tooLarge = buildProblemFromWebRequest(
+                        HttpStatus.PAYLOAD_TOO_LARGE,
+                        "payload-too-large",
+                        "Payload Too Large",
+                        "PAYLOAD_TOO_LARGE",
+                        ptl.getMessage(),
+                        request
+                );
+                return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(tooLarge);
+            }
+            current = current.getCause();
+        }
         ProblemDetail problem = buildProblemFromWebRequest(
                 HttpStatus.BAD_REQUEST,
                 "malformed-json",

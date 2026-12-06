@@ -13,6 +13,8 @@ import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.ReconciliationReportRepository;
 import com.ledgerlock.repository.TransactionRepository;
+import com.ledgerlock.util.LogMasker;
+import com.ledgerlock.util.PaginationUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -49,8 +51,9 @@ public class ReconciliationService {
 
     private static final Logger log = LoggerFactory.getLogger(ReconciliationService.class);
     private static final int ACCOUNT_PAGE_SIZE = 500;
-    private static final int MAX_REPORT_PAGE_SIZE = 100;
     public static final int MAX_STORED_DISCREPANCIES = 1000;
+    private static final java.util.Set<String> ALLOWED_REPORT_SORT_FIELDS =
+            java.util.Set.of("createdAt", "status", "accountsChecked", "mismatchedAccounts");
 
     private final AccountRepository accountRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
@@ -105,7 +108,7 @@ public class ReconciliationService {
             for (AccountDiscrepancy discrepancy : snapshot.discrepancies()) {
                 log.error(
                         "RECONCILIATION DRIFT_DETECTED accountId={} currency={} cached={} computed={} latestEntryAfter={} difference={} reason={}",
-                        discrepancy.accountId(),
+                        LogMasker.maskId(discrepancy.accountId()),
                         discrepancy.currency(),
                         discrepancy.cachedBalance(),
                         discrepancy.computedBalance(),
@@ -141,6 +144,7 @@ public class ReconciliationService {
                     UUID.randomUUID(),
                     reportStatus,
                     snapshot.accountsChecked(),
+                    snapshot.mismatchedAccountsCount(),
                     snapshot.mismatchedAccountsCount(),
                     snapshot.unbalancedTransactionIds().size(),
                     snapshot.totalDebits(),
@@ -188,13 +192,13 @@ public class ReconciliationService {
 
     @Transactional(readOnly = true)
     public PageResponse<ReconciliationReportResponse> listReports(Pageable pageable) {
-        int cappedSize = Math.min(Math.max(1, pageable.getPageSize()), MAX_REPORT_PAGE_SIZE);
-        Pageable bounded = PageRequest.of(
-                pageable.getPageNumber(),
-                cappedSize,
+        Pageable sanitized = PaginationUtils.sanitize(
+                pageable,
+                ALLOWED_REPORT_SORT_FIELDS,
                 Sort.by(Sort.Order.desc("createdAt"))
         );
-        Page<ReconciliationReportResponse> page = reconciliationReportRepository.findAllByOrderByCreatedAtDesc(bounded)
+        Pageable pageOnly = PageRequest.of(sanitized.getPageNumber(), sanitized.getPageSize());
+        Page<ReconciliationReportResponse> page = reconciliationReportRepository.findAllByOrderByCreatedAtDesc(pageOnly)
                 .map(this::toResponse);
         return PageResponse.from(page);
     }
@@ -297,6 +301,7 @@ public class ReconciliationService {
                 report.getStatus(),
                 report.getAccountsChecked(),
                 report.getMismatchedAccounts(),
+                report.getTotalDiscrepancyCount(),
                 report.getUnbalancedTransactions(),
                 report.getTotalDebits(),
                 report.getTotalCredits(),

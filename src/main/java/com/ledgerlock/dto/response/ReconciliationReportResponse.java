@@ -14,6 +14,7 @@ public record ReconciliationReportResponse(
         ReconciliationStatus status,
         int accountsChecked,
         int mismatchedAccounts,
+        int totalDiscrepancyCount,
         int unbalancedTransactions,
         BigDecimal totalDebits,
         BigDecimal totalCredits,
