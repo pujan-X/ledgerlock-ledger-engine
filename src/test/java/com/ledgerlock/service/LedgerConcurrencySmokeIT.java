@@ -12,15 +12,12 @@ import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.LedgerEntryRepository;
 import com.ledgerlock.repository.UserRepository;
 import com.ledgerlock.security.LedgerUserPrincipal;
+import com.ledgerlock.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -36,7 +33,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@Testcontainers(disabledWithoutDocker = true)
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "ledgerlock.admin.seed.email=admin.smoke@ledgerlock.dev",
@@ -44,11 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.admin.seed.full-name=Smoke Admin",
         "spring.datasource.hikari.connection-timeout=15000"
 })
-class LedgerConcurrencySmokeTest {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+class LedgerConcurrencySmokeIT extends AbstractIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;

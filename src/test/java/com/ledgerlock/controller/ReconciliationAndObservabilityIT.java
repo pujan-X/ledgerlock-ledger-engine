@@ -16,11 +16,11 @@ import com.ledgerlock.security.LedgerUserPrincipal;
 import com.ledgerlock.service.AccountService;
 import com.ledgerlock.service.LedgerService;
 import com.ledgerlock.service.ReconciliationService;
+import com.ledgerlock.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -29,14 +29,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -54,7 +48,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers(disabledWithoutDocker = true)
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "ledgerlock.admin.seed.email=admin.phase5@ledgerlock.dev",
@@ -65,21 +58,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "ledgerlock.rate-limit.login-per-email-per-minute=200",
         "ledgerlock.rate-limit.api-per-ip-per-minute=1000"
 })
-class ReconciliationAndObservabilityIntegrationTest {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-            .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void redisProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class ReconciliationAndObservabilityIT extends AbstractIntegrationTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
@@ -101,6 +80,9 @@ class ReconciliationAndObservabilityIntegrationTest {
 
     @Autowired
     private ReconciliationService reconciliationService;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     @Test
     void cleanLedgerReconciliationReportsOkAndUpdatesMetricsAndAudit() throws Exception {
@@ -417,6 +399,124 @@ class ReconciliationAndObservabilityIntegrationTest {
         assertThat(row.get("action").asText()).isEqualTo("LOGIN_FAILED");
         assertThat(row.get("payload").get("email").asText()).isEqualTo(email);
         assertThat(auditResp.getBody()).doesNotContain(secretWrongPassword);
+    }
+
+    @Test
+    void driftDetectedByRawSqlUnbalancedTransactionsOnly() {
+        UUID adminId = userRepository.findByEmailIgnoreCase("admin.phase5@ledgerlock.dev").orElseThrow().getId();
+        UUID settlementId = UUID.randomUUID();
+        UUID walletId = UUID.randomUUID();
+        UUID txDebitOnly = UUID.randomUUID();
+        UUID txCreditOnly = UUID.randomUUID();
+
+        // Disable trigger inside this test transaction only, commit unbalanced legs where
+        // cached == computed == latestAfter and per-currency/global sums remain 0, then re-enable trigger.
+        transactionTemplate.executeWithoutResult(status -> {
+            jdbcTemplate.execute("ALTER TABLE ledger_entries DISABLE TRIGGER trg_verify_transaction_balanced");
+            try {
+                jdbcTemplate.update("""
+                        INSERT INTO accounts (id, owner_id, name, type, currency, cached_balance, allow_overdraft, status, version)
+                        VALUES (?, ?, 'SQL Settlement', 'ASSET', 'USD', -50.0000, TRUE, 'ACTIVE', 0),
+                               (?, ?, 'SQL Wallet', 'CUSTOMER_WALLET', 'USD', 50.0000, FALSE, 'ACTIVE', 0)
+                        """, settlementId, adminId, walletId, adminId);
+
+                jdbcTemplate.update("""
+                        INSERT INTO transactions (id, initiated_by, idempotency_key, request_hash, type, status, request_id)
+                        VALUES (?, ?, ?, 'h1', 'DEPOSIT', 'POSTED', 'req-sql-1'),
+                               (?, ?, ?, 'h2', 'DEPOSIT', 'POSTED', 'req-sql-2')
+                        """, txDebitOnly, adminId, "sql-unbal-1-" + txDebitOnly,
+                        txCreditOnly, adminId, "sql-unbal-2-" + txCreditOnly);
+
+                jdbcTemplate.update("""
+                        INSERT INTO ledger_entries (transaction_id, account_id, direction, amount, balance_after)
+                        VALUES (?, ?, 'DEBIT', 50.0000, -50.0000),
+                               (?, ?, 'CREDIT', 50.0000, 50.0000)
+                        """, txDebitOnly, settlementId, txCreditOnly, walletId);
+            } finally {
+                jdbcTemplate.execute("ALTER TABLE ledger_entries ENABLE TRIGGER trg_verify_transaction_balanced");
+            }
+        });
+
+        ReconciliationReportResponse report = reconciliationService.runReconciliation("admin.phase5@ledgerlock.dev");
+        assertThat(report.status()).isEqualTo(ReconciliationStatus.DRIFT_DETECTED);
+        assertThat(report.mismatchedAccounts()).isZero();
+        assertThat(report.unbalancedTransactions()).isEqualTo(2);
+        assertThat(report.globalBalanced()).isTrue();
+        assertThat(report.currencyTotals().get("USD")).isEqualByComparingTo("0.0000");
+    }
+
+    @Test
+    void driftDetectedByRawSqlGlobalDebitCreditMismatchWithMatchingAccountBalances() {
+        UUID adminId = userRepository.findByEmailIgnoreCase("admin.phase5@ledgerlock.dev").orElseThrow().getId();
+        UUID walletId = UUID.randomUUID();
+        UUID badTxId = UUID.randomUUID();
+
+        transactionTemplate.executeWithoutResult(status -> {
+            jdbcTemplate.execute("ALTER TABLE ledger_entries DISABLE TRIGGER trg_verify_transaction_balanced");
+            try {
+                jdbcTemplate.update("""
+                        INSERT INTO accounts (id, owner_id, name, type, currency, cached_balance, allow_overdraft, status, version)
+                        VALUES (?, ?, 'SQL Global Mismatch Wallet', 'CUSTOMER_WALLET', 'USD', 75.0000, FALSE, 'ACTIVE', 0)
+                        """, walletId, adminId);
+
+                jdbcTemplate.update("""
+                        INSERT INTO transactions (id, initiated_by, idempotency_key, request_hash, type, status, request_id)
+                        VALUES (?, ?, ?, 'h-gm', 'DEPOSIT', 'POSTED', 'req-sql-gm')
+                        """, badTxId, adminId, "sql-gm-" + badTxId);
+
+                jdbcTemplate.update("""
+                        INSERT INTO ledger_entries (transaction_id, account_id, direction, amount, balance_after)
+                        VALUES (?, ?, 'CREDIT', 75.0000, 75.0000)
+                        """, badTxId, walletId);
+            } finally {
+                jdbcTemplate.execute("ALTER TABLE ledger_entries ENABLE TRIGGER trg_verify_transaction_balanced");
+            }
+        });
+
+        ReconciliationReportResponse report = reconciliationService.runReconciliation("admin.phase5@ledgerlock.dev");
+        assertThat(report.status()).isEqualTo(ReconciliationStatus.DRIFT_DETECTED);
+        assertThat(report.mismatchedAccounts()).isZero();
+        assertThat(report.globalBalanced()).isFalse();
+        assertThat(report.totalDebits()).isEqualByComparingTo("0.0000");
+        assertThat(report.totalCredits()).isEqualByComparingTo("75.0000");
+    }
+
+    @Test
+    void driftDetectedByNonZeroPerCurrencySumOnly() {
+        UUID adminId = userRepository.findByEmailIgnoreCase("admin.phase5@ledgerlock.dev").orElseThrow().getId();
+        UUID eurSettlementId = UUID.randomUUID();
+        UUID usdWalletId = UUID.randomUUID();
+        UUID crossCcyTxId = UUID.randomUUID();
+
+        // Single balanced double-entry tx (DEBIT 40 EUR == CREDIT 40 USD):
+        // triggers stay satisfied, global debits == credits, cached == computed == latestAfter,
+        // zero unbalanced transactions — ONLY per-currency totals are non-zero.
+        transactionTemplate.executeWithoutResult(status -> {
+            jdbcTemplate.update("""
+                    INSERT INTO accounts (id, owner_id, name, type, currency, cached_balance, allow_overdraft, status, version)
+                    VALUES (?, ?, 'SQL EUR Settlement', 'ASSET', 'EUR', -40.0000, TRUE, 'ACTIVE', 0),
+                           (?, ?, 'SQL USD Wallet', 'CUSTOMER_WALLET', 'USD', 40.0000, FALSE, 'ACTIVE', 0)
+                    """, eurSettlementId, adminId, usdWalletId, adminId);
+
+            jdbcTemplate.update("""
+                    INSERT INTO transactions (id, initiated_by, idempotency_key, request_hash, type, status, request_id)
+                    VALUES (?, ?, ?, 'h-ccy', 'TRANSFER', 'POSTED', 'req-sql-ccy')
+                    """, crossCcyTxId, adminId, "sql-ccy-" + crossCcyTxId);
+
+            jdbcTemplate.update("""
+                    INSERT INTO ledger_entries (transaction_id, account_id, direction, amount, balance_after)
+                    VALUES (?, ?, 'DEBIT', 40.0000, -40.0000),
+                           (?, ?, 'CREDIT', 40.0000, 40.0000)
+                    """, crossCcyTxId, eurSettlementId, crossCcyTxId, usdWalletId);
+        });
+
+        ReconciliationReportResponse report = reconciliationService.runReconciliation("admin.phase5@ledgerlock.dev");
+        assertThat(report.status()).isEqualTo(ReconciliationStatus.DRIFT_DETECTED);
+        assertThat(report.mismatchedAccounts()).isZero();
+        assertThat(report.unbalancedTransactions()).isZero();
+        assertThat(report.globalBalanced()).isTrue();
+        assertThat(report.currencyTotals().get("USD")).isEqualByComparingTo("40.0000");
+        assertThat(report.currencyTotals().get("EUR")).isEqualByComparingTo("-40.0000");
     }
 
     private ResponseEntity<TransactionResponse> deposit(

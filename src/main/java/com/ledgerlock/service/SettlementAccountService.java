@@ -6,7 +6,6 @@ import com.ledgerlock.repository.AccountRepository;
 import com.ledgerlock.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -55,10 +54,11 @@ public class SettlementAccountService {
 
     /**
      * Lazily and race-safely provisions the system settlement account for {@code currency} inside
-     * an independent REQUIRES_NEW transaction using PostgreSQL ON CONFLICT DO NOTHING so concurrent
-     * first-time deposits/withdrawals neither create duplicates nor poison the caller's transaction.
+     * the caller's transaction using PostgreSQL {@code ON CONFLICT DO NOTHING}. Avoiding
+     * {@code REQUIRES_NEW} keeps each money movement on a single database connection and prevents
+     * Hikari pool self-deadlocks under high thread concurrency.
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public UUID getOrCreateSettlementAccountId(String currency) {
         String normalized = currency.trim().toUpperCase();
         UUID settlementId = settlementAccountId(normalized);

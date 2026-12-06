@@ -34,4 +34,5 @@ logs/
 
 # JMeter runtime artifacts
 jmeter/results/
+jmeter/report-*/
 *.jtl

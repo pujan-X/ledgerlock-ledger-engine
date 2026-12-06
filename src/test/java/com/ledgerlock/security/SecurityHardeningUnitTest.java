@@ -97,6 +97,25 @@ class SecurityHardeningUnitTest {
                 policy
         );
         strongValidator.validateProdConfiguration();
+
+        MockEnvironment prodAndLoadtestEnv = new MockEnvironment();
+        prodAndLoadtestEnv.setActiveProfiles("prod", "loadtest");
+        ProdSecurityValidator conflictingValidator = new ProdSecurityValidator(
+                prodAndLoadtestEnv,
+                new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                policy
+        );
+        assertThatThrownBy(conflictingValidator::validateProdConfiguration)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("loadtest");
+
+        MockEnvironment loadtestOnlyEnv = new MockEnvironment();
+        loadtestOnlyEnv.setActiveProfiles("loadtest");
+        new ProdSecurityValidator(
+                loadtestOnlyEnv,
+                new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                policy
+        ).validateProdConfiguration();
     }
 
     @Test

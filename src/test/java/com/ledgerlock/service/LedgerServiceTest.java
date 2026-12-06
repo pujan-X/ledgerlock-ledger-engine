@@ -303,6 +303,8 @@ class LedgerServiceTest {
                 "k-5",
                 owner
         )).isInstanceOf(InvalidAmountException.class);
+        assertThatThrownBy(() -> LedgerService.validateAndNormalizeAmount(new BigDecimal("1000000000000000.0000")))
+                .isInstanceOf(InvalidAmountException.class);
     }
 
     @Test
@@ -466,6 +468,25 @@ class LedgerServiceTest {
 
         assertThatThrownBy(() -> ledgerService.reverseTransaction(txId, null, "rk3", admin))
                 .isInstanceOf(ReversalBalanceViolationException.class);
+    }
+
+    @Test
+    void reverseTransactionRejectsNonPostedStatus() {
+        UUID adminId = UUID.randomUUID();
+        LedgerUserPrincipal admin = new LedgerUserPrincipal(
+                adminId, "admin@ledgerlock.dev", "", true, Set.of(UserRole.ADMIN)
+        );
+        UUID failedId = UUID.randomUUID();
+        Transaction failedTx = new Transaction(
+                failedId, adminId, "k-failed", "h-failed",
+                TransactionType.TRANSFER, TransactionStatus.FAILED,
+                null, null, null, "r-failed"
+        );
+        when(transactionRepository.findByIdForUpdate(failedId)).thenReturn(Optional.of(failedTx));
+        when(transactionRepository.existsByReversalOf(failedId)).thenReturn(false);
+
+        assertThatThrownBy(() -> ledgerService.reverseTransaction(failedId, null, "rk-failed", admin))
+                .isInstanceOf(TransactionReversalNotAllowedException.class);
     }
 }
 

@@ -4,12 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ledgerlock.dto.response.TransactionResponse;
 import com.ledgerlock.repository.LedgerEntryRepository;
-import org.junit.jupiter.api.BeforeEach;
+import com.ledgerlock.support.AbstractPostgresOnlyIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -19,11 +18,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.ServerSocket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +39,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (initiated_by, idempotency_key) unique constraint without duplicate transactions or 500 errors.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers(disabledWithoutDocker = true)
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "ledgerlock.admin.seed.email=admin.outage@ledgerlock.dev",
@@ -53,20 +50,22 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.rate-limit.money-movement-per-user-per-minute=200",
         "ledgerlock.rate-limit.api-per-ip-per-minute=1000"
 })
-class RedisOutageIdempotencyTest {
+class RedisOutageIdempotencyIT extends AbstractPostgresOnlyIntegrationTest {
 
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-            .withExposedPorts(6379);
+    private static final int UNREACHABLE_REDIS_PORT = allocateClosedPort();
 
     @DynamicPropertySource
-    static void redisProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
+    static void unreachableRedisProps(DynamicPropertyRegistry registry) {
+        registry.add("spring.data.redis.host", () -> "127.0.0.1");
+        registry.add("spring.data.redis.port", () -> UNREACHABLE_REDIS_PORT);
+    }
+
+    private static int allocateClosedPort() {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Autowired
@@ -77,13 +76,6 @@ class RedisOutageIdempotencyTest {
 
     @Autowired
     private LedgerEntryRepository ledgerEntryRepository;
-
-    @BeforeEach
-    void stopRedis() {
-        if (redis.isRunning()) {
-            redis.stop();
-        }
-    }
 
     @Test
     void sequentialOutageRequestsReplayAndRejectMismatchViaPostgres() throws Exception {

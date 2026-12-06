@@ -8,12 +8,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ledgerlock.dto.response.AuthResponse;
 import com.ledgerlock.dto.response.RegistrationResponse;
 import com.ledgerlock.repository.UserRepository;
+import com.ledgerlock.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -21,21 +21,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers(disabledWithoutDocker = true)
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "ledgerlock.admin.seed.email=admin.sec@ledgerlock.dev",
@@ -46,21 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "ledgerlock.rate-limit.money-movement-per-user-per-minute=30",
         "ledgerlock.rate-limit.api-per-ip-per-minute=500"
 })
-class SecurityHardeningIntegrationTest {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
-            .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void redisProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-    }
+class SecurityHardeningIT extends AbstractIntegrationTest {
 
     @Autowired
     private TestRestTemplate restTemplate;
@@ -132,9 +110,23 @@ class SecurityHardeningIntegrationTest {
         assertThat(swaggerConfig.getHeaders().getFirst("Content-Security-Policy"))
                 .contains("default-src 'self'");
 
+        ResponseEntity<String> swaggerCss = restTemplate.getForEntity("/swagger-ui/swagger-ui.css", String.class);
+        assertThat(swaggerCss.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(swaggerCss.getHeaders().getFirst("Content-Security-Policy")).contains("default-src 'self'");
+
+        ResponseEntity<String> swaggerJs = restTemplate.getForEntity("/swagger-ui/swagger-ui-bundle.js", String.class);
+        assertThat(swaggerJs.getStatusCode()).isEqualTo(HttpStatus.OK);
+
         ResponseEntity<String> apiDocs = restTemplate.getForEntity("/v3/api-docs", String.class);
         assertThat(apiDocs.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(apiDocs.getBody()).contains("openapi");
+        assertThat(apiDocs.getBody())
+                .contains("openapi")
+                .contains("Auth")
+                .contains("Accounts")
+                .contains("Ledger")
+                .contains("Admin [ADMIN ONLY]")
+                .contains("Idempotency-Key")
+                .contains("INSUFFICIENT_FUNDS");
 
         // Protected API route still strictly enforces default-src 'none'
         ResponseEntity<String> apiResp = restTemplate.exchange(

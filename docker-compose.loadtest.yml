@@ -1,0 +1,33 @@
+# ==============================================================================
+# LedgerLock Load-Testing Docker Compose Override
+# Usage: docker compose -f docker-compose.yml -f docker-compose.loadtest.yml up --build -d
+# ==============================================================================
+services:
+  postgres:
+    command: ["postgres", "-c", "max_connections=250", "-c", "shared_buffers=256MB"]
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+
+  redis:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  app:
+    environment:
+      SPRING_PROFILES_ACTIVE: loadtest
+      DB_POOL_MAX_SIZE: "40"
+      DB_POOL_MIN_IDLE: "10"
+      SWAGGER_ENABLED: "false"
+      RECONCILIATION_ENABLED: "false"
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1536M

@@ -1,0 +1,2 @@
+# Documented Trivy vulnerability exceptions (CVE ID + written justification + review date).
+# Keep empty unless a vetted exception is unavoidable and accepted in SECURITY.md.

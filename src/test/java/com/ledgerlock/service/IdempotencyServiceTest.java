@@ -11,6 +11,7 @@ import com.ledgerlock.exception.GlobalExceptionHandler;
 import com.ledgerlock.exception.IdempotencyConflictException;
 import com.ledgerlock.exception.IdempotencyKeyReusedException;
 import com.ledgerlock.exception.InsufficientFundsException;
+import com.ledgerlock.exception.TransactionAlreadyReversedException;
 import com.ledgerlock.mapper.TransactionMapper;
 import com.ledgerlock.metrics.LedgerMetrics;
 import com.ledgerlock.repository.LedgerEntryRepository;
@@ -44,6 +45,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -190,6 +192,53 @@ class IdempotencyServiceTest {
 
         assertThat(result.replayed()).isTrue();
         assertThat(result.body().id()).isEqualTo(txId);
+    }
+
+    @Test
+    void releasesRedisLockWhenNonIdempotencyDataIntegrityViolationOccurs() {
+        UUID userId = UUID.randomUUID();
+        String redisKey = "idem:" + userId + ":key-div";
+        when(valueOps.setIfAbsent(eq(redisKey), eq("IN_PROGRESS|hash-1"), any(Duration.class))).thenReturn(true);
+        when(transactionRepository.findByInitiatedByAndIdempotencyKey(userId, "key-div")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> idempotencyService.execute(userId, "key-div", "hash-1", () -> {
+            throw new DataIntegrityViolationException("chk_accounts_no_negative_balance");
+        })).isInstanceOf(DataIntegrityViolationException.class);
+
+        verify(redisTemplate).delete(redisKey);
+    }
+
+    @Test
+    void releasesRedisLockAndMapsReversalUniqueConstraintViolation() {
+        UUID userId = UUID.randomUUID();
+        String redisKey = "idem:" + userId + ":key-rev-dup";
+        when(valueOps.setIfAbsent(eq(redisKey), eq("IN_PROGRESS|hash-1"), any(Duration.class))).thenReturn(true);
+        when(transactionRepository.findByInitiatedByAndIdempotencyKey(userId, "key-rev-dup")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> idempotencyService.execute(userId, "key-rev-dup", "hash-1", () -> {
+            throw new DataIntegrityViolationException(
+                    "constraint",
+                    new RuntimeException("ERROR: duplicate key value violates unique constraint \"uq_transactions_reversal_of\"")
+            );
+        })).isInstanceOf(TransactionAlreadyReversedException.class);
+
+        verify(redisTemplate).delete(redisKey);
+    }
+
+    @Test
+    void doesNotDeleteRedisKeyOnFailureWhenRedisOutageFallbackRan() {
+        UUID userId = UUID.randomUUID();
+        String redisKey = "idem:" + userId + ":key-outage-fail";
+        when(valueOps.setIfAbsent(eq(redisKey), eq("IN_PROGRESS|hash-1"), any(Duration.class)))
+                .thenThrow(new RedisConnectionFailureException("Redis down"));
+        when(transactionRepository.findByInitiatedByAndIdempotencyKey(userId, "key-outage-fail"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> idempotencyService.execute(userId, "key-outage-fail", "hash-1", () -> {
+            throw new InsufficientFundsException("Insufficient funds");
+        })).isInstanceOf(InsufficientFundsException.class);
+
+        verify(redisTemplate, never()).delete(redisKey);
     }
 
     @Test

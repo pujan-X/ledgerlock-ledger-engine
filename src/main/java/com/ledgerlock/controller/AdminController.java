@@ -7,6 +7,9 @@ import com.ledgerlock.security.LedgerUserPrincipal;
 import com.ledgerlock.service.AuditService;
 import com.ledgerlock.service.ReconciliationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Pageable;
@@ -24,8 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/admin")
 @PreAuthorize("hasRole('ADMIN')")
 @SecurityRequirement(name = "bearerAuth")
-@Tag(name = "Admin", description = "Reconciliation and audit trail endpoints (ADMIN only)")
+@Tag(name = "Admin [ADMIN ONLY]", description = "Privileged reconciliation and immutable audit-trail endpoints (ADMIN role required)")
 public class AdminController {
+
+    private static final String PROBLEM_JSON = "application/problem+json";
 
     private final ReconciliationService reconciliationService;
     private final AuditService auditService;
@@ -36,7 +41,15 @@ public class AdminController {
     }
 
     @PostMapping("/reconciliation/run")
-    @Operation(summary = "Trigger an on-demand ledger reconciliation run")
+    @Operation(
+            summary = "[ADMIN ONLY] Trigger a non-blocking snapshot reconciliation run",
+            description = "Runs inside a READ ONLY + REPEATABLE READ transaction so MVCC snapshot verification never locks accounts."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Reconciliation report persisted and returned"),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "403", description = "Non-admin caller rejected (FORBIDDEN)", content = @Content(mediaType = PROBLEM_JSON))
+    })
     public ResponseEntity<ReconciliationReportResponse> runReconciliation(
             @AuthenticationPrincipal LedgerUserPrincipal principal
     ) {
@@ -44,13 +57,25 @@ public class AdminController {
     }
 
     @GetMapping("/reconciliation/report")
-    @Operation(summary = "Get the latest reconciliation report")
+    @Operation(summary = "[ADMIN ONLY] Get the latest reconciliation report")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Latest report returned"),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "403", description = "FORBIDDEN", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "404", description = "No reports generated yet (RESOURCE_NOT_FOUND)", content = @Content(mediaType = PROBLEM_JSON))
+    })
     public ResponseEntity<ReconciliationReportResponse> getLatestReport() {
         return ResponseEntity.ok(reconciliationService.getLatestReport());
     }
 
     @GetMapping("/reconciliation/reports")
-    @Operation(summary = "Get paginated reconciliation history")
+    @Operation(summary = "[ADMIN ONLY] Get paginated reconciliation history")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Paginated reports returned"),
+            @ApiResponse(responseCode = "400", description = "INVALID_REQUEST (disallowed sort field)", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "403", description = "FORBIDDEN", content = @Content(mediaType = PROBLEM_JSON))
+    })
     public ResponseEntity<PageResponse<ReconciliationReportResponse>> listReports(
             @PageableDefault(size = 20) Pageable pageable
     ) {
@@ -58,7 +83,13 @@ public class AdminController {
     }
 
     @GetMapping("/audit")
-    @Operation(summary = "Query append-only audit log entries (max page size 100)")
+    @Operation(summary = "[ADMIN ONLY] Query append-only audit log entries (max page size 100)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Paginated audit events returned"),
+            @ApiResponse(responseCode = "400", description = "INVALID_REQUEST (disallowed sort field)", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = @Content(mediaType = PROBLEM_JSON)),
+            @ApiResponse(responseCode = "403", description = "FORBIDDEN", content = @Content(mediaType = PROBLEM_JSON))
+    })
     public ResponseEntity<PageResponse<AuditLogResponse>> queryAuditLog(
             @RequestParam(required = false) String entity,
             @RequestParam(required = false) String entityId,

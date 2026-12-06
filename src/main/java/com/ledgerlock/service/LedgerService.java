@@ -70,6 +70,7 @@ import java.util.stream.Collectors;
 public class LedgerService {
 
     private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 128;
+    private static final BigDecimal MAX_LEDGER_AMOUNT = new BigDecimal("999999999999999.9999");
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
@@ -433,7 +434,11 @@ public class LedgerService {
         if (stripped.scale() > Account.MONEY_SCALE) {
             throw new InvalidAmountException("Amount cannot have more than " + Account.MONEY_SCALE + " decimal places");
         }
-        return stripped.setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
+        BigDecimal normalized = stripped.setScale(Account.MONEY_SCALE, RoundingMode.UNNECESSARY);
+        if (normalized.compareTo(MAX_LEDGER_AMOUNT) > 0) {
+            throw new InvalidAmountException("Amount exceeds maximum supported value of " + MAX_LEDGER_AMOUNT);
+        }
+        return normalized;
     }
 
     static void validateDoubleEntryBalanced(List<LedgerEntry> entries) {
