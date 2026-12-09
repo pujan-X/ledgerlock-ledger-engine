@@ -94,17 +94,6 @@ props.put("unprocessable422Count", new AtomicLong(0L))
           <stringProp name="LoopController.loops">${__P(setupUsers,50)}</stringProp>
         </LoopController>
         <hashTree>
-          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Prepare Unique Customer Credentials" enabled="true">
-            <stringProp name="scriptLanguage">groovy</stringProp>
-            <stringProp name="script"><![CDATA[
-String uid = UUID.randomUUID().toString().replace("-", "").substring(0, 12)
-vars.put("setupEmail", "loadtest." + uid + "@ledgerlock.dev")
-vars.put("setupPassword", "LoadTestPass#2026")
-vars.put("setupIdemKey", "setup-dep-" + uid)
-]]></stringProp>
-          </JSR223PreProcessor>
-          <hashTree/>
-
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Setup - Register Customer" enabled="true">
             <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
             <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
@@ -120,7 +109,18 @@ vars.put("setupIdemKey", "setup-dep-" + uid)
             <stringProp name="HTTPSampler.method">POST</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           </HTTPSamplerProxy>
-          <hashTree/>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Prepare Unique Customer Credentials" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="script"><![CDATA[
+String uid = UUID.randomUUID().toString().replace("-", "").substring(0, 12)
+vars.put("setupEmail", "loadtest." + uid + "@ledgerlock.dev")
+vars.put("setupPassword", "VaultBenchPass#2026")
+vars.put("setupIdemKey", "setup-dep-" + uid)
+]]></stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
 
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Setup - Login Customer" enabled="true">
             <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
@@ -213,9 +213,11 @@ vars.put("setupIdemKey", "setup-dep-" + uid)
             <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Register Funded Account" enabled="true">
               <stringProp name="scriptLanguage">groovy</stringProp>
               <stringProp name="script"><![CDATA[
-if (prev.isSuccessful()) {
-    props.get("tokens").add(vars.get("userToken"))
-    props.get("accounts").add(vars.get("accountId"))
+String tok = vars.get("userToken")
+String acc = vars.get("accountId")
+if (prev.isSuccessful() && tok && tok != "MISSING" && acc && acc != "MISSING") {
+    props.get("tokens").add(tok)
+    props.get("accounts").add(acc)
 }
 ]]></stringProp>
             </JSR223PostProcessor>
@@ -370,21 +372,6 @@ vars.put("idemKey", UUID.randomUUID().toString())
         <stringProp name="ThreadGroup.delay">0</stringProp>
       </ThreadGroup>
       <hashTree>
-        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Prepare Shared Logical Idempotency Key" enabled="true">
-          <stringProp name="scriptLanguage">groovy</stringProp>
-          <stringProp name="script"><![CDATA[
-import java.util.concurrent.ThreadLocalRandom
-
-def tokens = props.get("tokens")
-def accounts = props.get("accounts")
-int idx = ThreadLocalRandom.current().nextInt(accounts.size())
-vars.put("txToken", tokens.get(idx))
-vars.put("targetAccount", accounts.get(idx))
-vars.put("retryKey", UUID.randomUUID().toString())
-]]></stringProp>
-        </JSR223PreProcessor>
-        <hashTree/>
-
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="C1 - Deposit Original" enabled="true">
           <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
@@ -401,6 +388,20 @@ vars.put("retryKey", UUID.randomUUID().toString())
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
         <hashTree>
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Prepare Shared Logical Idempotency Key" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="script"><![CDATA[
+import java.util.concurrent.ThreadLocalRandom
+
+def tokens = props.get("tokens")
+def accounts = props.get("accounts")
+int idx = ThreadLocalRandom.current().nextInt(accounts.size())
+vars.put("txToken", tokens.get(idx))
+vars.put("targetAccount", accounts.get(idx))
+vars.put("retryKey", UUID.randomUUID().toString())
+]]></stringProp>
+          </JSR223PreProcessor>
+          <hashTree/>
           <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Deposit Headers" enabled="true">
             <collectionProp name="HeaderManager.headers">
               <elementProp name="" elementType="Header">
@@ -448,7 +449,7 @@ vars.put("retryKey", UUID.randomUUID().toString())
           <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Verify Replay Header When 200" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script"><![CDATA[
-if (prev.getResponseCode() == "200" && !prev.getResponseHeaders().contains("Idempotent-Replayed: true")) {
+if (prev.getResponseCode() == "200" && !prev.getResponseHeaders().toLowerCase().contains("idempotent-replayed: true")) {
     AssertionResult.setFailure(true)
     AssertionResult.setFailureMessage("Expected Idempotent-Replayed: true header on 200 replay")
 }
@@ -484,7 +485,6 @@ def rng = ThreadLocalRandom.current()
 int fromIdx = rng.nextInt(n)
 int toIdx = (fromIdx + 1 + rng.nextInt(n - 1)) % n
 
-vars.put("opKind", String.valueOf(rng.nextInt(4)))
 vars.put("txToken", tokens.get(fromIdx))
 vars.put("fromAccount", accounts.get(fromIdx))
 vars.put("toAccount", accounts.get(toIdx))
@@ -494,7 +494,7 @@ vars.put("idemKey", UUID.randomUUID().toString())
         <hashTree/>
 
         <SwitchController guiclass="SwitchControllerGui" testclass="SwitchController" testname="Route Operation Kind" enabled="true">
-          <stringProp name="SwitchController.value">${opKind}</stringProp>
+          <stringProp name="SwitchController.value">${__Random(0,3,)}</stringProp>
         </SwitchController>
         <hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="D0 - Mixed Transfer" enabled="true">
