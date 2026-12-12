@@ -24,7 +24,7 @@ import org.springframework.security.web.header.HeaderWriter;
 import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -62,10 +62,10 @@ public class SecurityConfig {
                     + "img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'";
 
     private static final RequestMatcher SWAGGER_MATCHER = new OrRequestMatcher(
-            new AntPathRequestMatcher("/swagger-ui.html"),
-            new AntPathRequestMatcher("/swagger-ui/**"),
-            new AntPathRequestMatcher("/v3/api-docs"),
-            new AntPathRequestMatcher("/v3/api-docs/**")
+            PathPatternRequestMatcher.withDefaults().matcher("/swagger-ui.html"),
+            PathPatternRequestMatcher.withDefaults().matcher("/swagger-ui/**"),
+            PathPatternRequestMatcher.withDefaults().matcher("/v3/api-docs"),
+            PathPatternRequestMatcher.withDefaults().matcher("/v3/api-docs/**")
     );
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;

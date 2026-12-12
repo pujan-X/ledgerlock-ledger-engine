@@ -86,6 +86,8 @@ jobs:
           file: Dockerfile
           push: false
           tags: ledgerlock:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           outputs: type=docker,dest=/tmp/ledgerlock-image.tar
 
       - name: Upload Docker image artifact for scanning
