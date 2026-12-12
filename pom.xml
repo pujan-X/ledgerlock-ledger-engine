@@ -23,7 +23,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <logstash-logback.version>8.0</logstash-logback.version>
         <bucket4j.version>8.14.0</bucket4j.version>
-        <testcontainers.version>1.21.4</testcontainers.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
         <jacoco.version>0.8.12</jacoco.version>
     </properties>
 
