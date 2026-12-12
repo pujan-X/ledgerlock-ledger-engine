@@ -8,26 +8,36 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
 /**
  * Enforces fail-fast security invariants on startup: prevents accidental activation of the
- * {@code loadtest} profile alongside {@code prod} and rejects weak admin credentials in {@code prod}.
+ * {@code loadtest} profile alongside {@code prod} and rejects weak or placeholder secrets
+ * ({@code JWT_SECRET}, {@code ADMIN_PASSWORD}) in {@code prod}.
  */
 @Component
 public class ProdSecurityValidator {
+
+    public static final String ENV_EXAMPLE_JWT_PLACEHOLDER =
+            "replace-with-at-least-32-byte-random-secret-key";
 
     private static final Logger log = LoggerFactory.getLogger(ProdSecurityValidator.class);
 
     private final Environment environment;
     private final AdminSeedProperties adminSeedProperties;
+    private final JwtProperties jwtProperties;
     private final PasswordPolicyValidator passwordPolicyValidator;
 
     public ProdSecurityValidator(
             Environment environment,
             AdminSeedProperties adminSeedProperties,
+            JwtProperties jwtProperties,
             PasswordPolicyValidator passwordPolicyValidator
     ) {
         this.environment = environment;
         this.adminSeedProperties = adminSeedProperties;
+        this.jwtProperties = jwtProperties;
         this.passwordPolicyValidator = passwordPolicyValidator;
     }
 
@@ -47,6 +57,23 @@ public class ProdSecurityValidator {
         if (!isProd) {
             return;
         }
+
+        String jwtSecret = jwtProperties == null ? null : jwtProperties.secret();
+        if (jwtSecret == null || jwtSecret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET must be set in 'prod' profile");
+        }
+        String trimmedJwt = jwtSecret.trim();
+        if (trimmedJwt.equalsIgnoreCase(ENV_EXAMPLE_JWT_PLACEHOLDER)
+                || trimmedJwt.toLowerCase(Locale.ROOT).contains("replace-with")
+                || trimmedJwt.toLowerCase(Locale.ROOT).contains("change-me")) {
+            throw new IllegalStateException(
+                    "Placeholder JWT_SECRET from .env.example detected under 'prod' profile; configure a unique random secret"
+            );
+        }
+        if (trimmedJwt.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must be at least 32 bytes (256 bits) in 'prod' profile");
+        }
+
         String adminPassword = adminSeedProperties.password();
         if (adminPassword != null && !adminPassword.isBlank()
                 && passwordPolicyValidator.isWeakAdminSecret(adminPassword)) {

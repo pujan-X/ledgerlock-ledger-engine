@@ -2,6 +2,7 @@ package com.ledgerlock.security;
 
 import com.ledgerlock.config.AdminSeedProperties;
 import com.ledgerlock.config.CorsProperties;
+import com.ledgerlock.config.JwtProperties;
 import com.ledgerlock.config.ProdSecurityValidator;
 import com.ledgerlock.config.RateLimitProperties;
 import com.ledgerlock.exception.RateLimitExceededException;
@@ -77,14 +78,38 @@ class SecurityHardeningUnitTest {
     }
 
     @Test
-    void prodSecurityValidatorRejectsWeakAdminPasswordInProdProfile() {
+    void prodSecurityValidatorRejectsWeakAdminPasswordAndPlaceholderJwtSecretInProdProfile() {
         MockEnvironment prodEnv = new MockEnvironment().withProperty("spring.profiles.active", "prod");
         prodEnv.setActiveProfiles("prod");
         PasswordPolicyValidator policy = new PasswordPolicyValidator();
+        JwtProperties strongJwt = new JwtProperties(
+                "random-production-signing-secret-with-more-than-32-bytes-key", 900_000L, 604_800_000L
+        );
+
+        ProdSecurityValidator placeholderJwtValidator = new ProdSecurityValidator(
+                prodEnv,
+                new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                new JwtProperties(ProdSecurityValidator.ENV_EXAMPLE_JWT_PLACEHOLDER, 900_000L, 604_800_000L),
+                policy
+        );
+        assertThatThrownBy(placeholderJwtValidator::validateProdConfiguration)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Placeholder JWT_SECRET");
+
+        ProdSecurityValidator shortJwtValidator = new ProdSecurityValidator(
+                prodEnv,
+                new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                new JwtProperties("too-short-secret", 900_000L, 604_800_000L),
+                policy
+        );
+        assertThatThrownBy(shortJwtValidator::validateProdConfiguration)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("32 bytes");
 
         ProdSecurityValidator weakValidator = new ProdSecurityValidator(
                 prodEnv,
                 new AdminSeedProperties("admin@ledgerlock.dev", "password1234", "Admin"),
+                strongJwt,
                 policy
         );
         assertThatThrownBy(weakValidator::validateProdConfiguration)
@@ -94,6 +119,7 @@ class SecurityHardeningUnitTest {
         ProdSecurityValidator strongValidator = new ProdSecurityValidator(
                 prodEnv,
                 new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                strongJwt,
                 policy
         );
         strongValidator.validateProdConfiguration();
@@ -103,6 +129,7 @@ class SecurityHardeningUnitTest {
         ProdSecurityValidator conflictingValidator = new ProdSecurityValidator(
                 prodAndLoadtestEnv,
                 new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                strongJwt,
                 policy
         );
         assertThatThrownBy(conflictingValidator::validateProdConfiguration)
@@ -114,6 +141,7 @@ class SecurityHardeningUnitTest {
         new ProdSecurityValidator(
                 loadtestOnlyEnv,
                 new AdminSeedProperties("admin@ledgerlock.dev", "UltraStrongAdminPass#99", "Admin"),
+                new JwtProperties(ProdSecurityValidator.ENV_EXAMPLE_JWT_PLACEHOLDER, 900_000L, 604_800_000L),
                 policy
         ).validateProdConfiguration();
     }
