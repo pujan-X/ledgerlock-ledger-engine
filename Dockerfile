@@ -1,24 +1,22 @@
 # syntax=docker/dockerfile:1
 
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /workspace
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
+COPY pom.xml ./
 RUN --mount=type=cache,target=/root/.m2 \
-    chmod +x mvnw \
-    && attempt=1 \
-    && until ./mvnw -B dependency:go-offline; do \
+    attempt=1 \
+    && until mvn -B dependency:go-offline; do \
         if [ "$attempt" -ge 3 ]; then \
-            echo "mvnw dependency:go-offline failed after $attempt attempts" >&2; \
+            echo "mvn dependency:go-offline failed after $attempt attempts" >&2; \
             exit 1; \
         fi; \
-        echo "mvnw dependency:go-offline failed (attempt $attempt/3), retrying in 5s..." >&2; \
+        echo "mvn dependency:go-offline failed (attempt $attempt/3), retrying in 5s..." >&2; \
         attempt=$((attempt + 1)); \
         sleep 5; \
     done
 COPY src src
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B package -DskipTests \
+    mvn -B package -DskipTests \
     && mkdir -p target/extracted \
     && java -Djarmode=layertools -jar target/*.jar extract --destination target/extracted
 
