@@ -41,3 +41,14 @@
 - **Account Lockout DoS Abuse**: Repeated-failure protection locks an account for 15 minutes after 5 failed login attempts. An attacker who knows a victim's email address can deliberately submit wrong passwords to temporarily lock the victim out—the standard trade-off of password lockouts. Per-IP rate limiting bounds brute-force spray volume, and lockouts expire automatically after 15 minutes.
 - **Non-Enumerating Registration UX Trade-Off**: `POST /api/v1/auth/register` always returns `202 Accepted` regardless of whether the email already exists so callers cannot enumerate registered accounts. Because a real user cannot immediately tell from the HTTP response whether signup succeeded or collided with an existing account, a production deployment should pair this with out-of-band email verification.
 - **Trusted Proxy IP Assumption**: Rate limiting inspects `request.getRemoteAddr()`, with `server.forward-headers-strategy=native` and `server.tomcat.remoteip.internal-proxies` (`TRUSTED_PROXY_REGEX`) configured so Tomcat's `RemoteIpValve` resolves `X-Forwarded-For` / `X-Forwarded-Proto` **only** when the immediate peer IP matches a trusted internal proxy CIDR (such as Render's reverse proxy). Spoofed `X-Forwarded-For` headers from untrusted clients are ignored.
+
+---
+
+## 4. Documented Trivy / Dependency Exceptions
+
+All remediable CVEs are patched directly by upgrading dependencies (`pom.xml`) and Alpine runtime packages (`Dockerfile`). The following two exceptions in [.trivyignore](.trivyignore) apply solely because no open-source patch exists on the Spring Boot `3.x` / Spring Framework `6.2.x` branch (`6.2.19` is the final OSS release; the `7.0.9+` fix requires upgrading to Spring Boot `4.x`):
+
+| CVE | Package | Severity | Exposure & Compensating Controls | Review Date |
+| :--- | :--- | :--- | :--- | :--- |
+| **CVE-2026-47884** | `org.springframework:spring-webmvc:6.2.19` | `CRITICAL` | Affects `XsltView` path handling under implicit view-name resolution (`/**` catch-all). LedgerLock exposes strictly JSON `@RestController` APIs, registers zero `XsltView` or XSLT/HTML view resolvers, and protects all non-auth routes with Spring Security. | `2027-06-30` (or Spring Boot `4.x` migration) |
+| **CVE-2026-47890** | `org.springframework:spring-webmvc:6.2.19` | `CRITICAL` | Affects Server-Sent Event (SSE) view-fragment streaming (`SseEmitter` / `ResponseBodyEmitter`). LedgerLock uses neither `SseEmitter`, `ResponseBodyEmitter`, WebFlux, nor server-side HTML/view rendering. | `2027-06-30` (or Spring Boot `4.x` migration) |

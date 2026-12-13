@@ -1,2 +1,8 @@
 # Documented Trivy vulnerability exceptions (CVE ID + written justification + review date).
 # Keep empty unless a vetted exception is unavoidable and accepted in SECURITY.md.
+
+# org.springframework:spring-webmvc 6.2.19 (Spring Boot 3.5.16, latest OSS 3.x):
+# No OSS fix exists on Spring Framework 6.2.x (6.2.19 is the final OSS release; patched OSS release 7.0.9 requires Spring Boot 4.x).
+# Compensating controls & exposure analysis documented in SECURITY.md (Section 4). Review date: 2027-06-30.
+CVE-2026-47884
+CVE-2026-47890

@@ -198,7 +198,7 @@ sequenceDiagram
 | Layer | Technology |
 |---|---|
 | Language & Runtime | Java 21 (Eclipse Temurin) |
-| Framework | Spring Boot 3.5.12 (Web, Validation, Security, Data JPA, Data Redis, Actuator) |
+| Framework | Spring Boot 3.5.16 (Web, Validation, Security, Data JPA, Data Redis, Actuator) |
 | Database & Migrations | PostgreSQL 16 + Flyway (`V1`–`V6`) |
 | Cache / Coordination | Redis 7 + Lettuce |
 | Rate Limiting | Bucket4j 8.14.0 (`bucket4j_jdk17-core`, `bucket4j_jdk17-lettuce`) |

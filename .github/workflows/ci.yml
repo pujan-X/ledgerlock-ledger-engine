@@ -25,11 +25,18 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - name: Ensure Maven is available
+        run: |
+          if ! command -v mvn >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends maven
+          fi
+          mvn -version
+
       - name: Run Surefire unit tests
-        run: chmod +x mvnw && ./mvnw -B test
+        run: mvn -B test
 
       - name: Package application jar
-        run: ./mvnw -B package -DskipTests
+        run: mvn -B package -DskipTests
 
       - name: Upload Surefire reports
         if: always()
@@ -54,8 +61,15 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - name: Ensure Maven is available
+        run: |
+          if ! command -v mvn >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends maven
+          fi
+          mvn -version
+
       - name: Run full verification suite (Testcontainers + Failsafe + JaCoCo 80% gate)
-        run: chmod +x mvnw && ./mvnw -B verify
+        run: mvn -B verify
 
       - name: Upload JaCoCo and test reports
         if: always()
