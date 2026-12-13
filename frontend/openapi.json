@@ -1,0 +1,991 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "LedgerLock API",
+    "version": "v1",
+    "description": "Double-entry financial ledger engine backed by PostgreSQL 16 and Redis 7. Derived directly from src/main/java controllers and DTOs."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "register",
+        "summary": "Register a new customer account (always returns 202)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Registration request accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegistrationResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "429": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "login",
+        "summary": "Authenticate credentials and issue access + rotating refresh JWT tokens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "429": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "refresh",
+        "summary": "Rotate a valid refresh token for a new access + refresh token pair",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshTokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token pair rotated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "logout",
+        "summary": "Revoke the active refresh-token session family",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshTokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Session family revoked" },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "post": {
+        "tags": ["Accounts"],
+        "operationId": "createAccount",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateAccountRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccountResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      },
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "listAccounts",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated account list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PageResponseAccountResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/accounts/{id}": {
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "getAccount",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccountResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/accounts/{id}/entries": {
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "getAccountEntries",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated statement entries",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PageResponseLedgerEntryResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/accounts/{id}/balance": {
+      "get": {
+        "tags": ["Accounts"],
+        "operationId": "getAccountBalance",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["cached", "computed"], "default": "cached" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balance resolved",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BalanceResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/transfers": {
+      "post": {
+        "tags": ["Ledger"],
+        "operationId": "transfer",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKeyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransferRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transfer posted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "200": {
+            "description": "Idempotent replay of committed transfer",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "409": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "422": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "429": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/deposits": {
+      "post": {
+        "tags": ["Ledger"],
+        "operationId": "deposit",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKeyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DepositRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Deposit posted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "200": {
+            "description": "Idempotent replay of committed deposit",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "409": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "422": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "429": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/withdrawals": {
+      "post": {
+        "tags": ["Ledger"],
+        "operationId": "withdrawal",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKeyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WithdrawalRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Withdrawal posted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "200": {
+            "description": "Idempotent replay of committed withdrawal",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "409": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "422": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "429": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/reverse": {
+      "post": {
+        "tags": ["Ledger"],
+        "operationId": "reverseTransaction",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/IdempotencyKeyHeader" }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReverseTransactionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reversal transaction posted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "200": {
+            "description": "Idempotent replay of reversal",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "409": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "422": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}": {
+      "get": {
+        "tags": ["Ledger"],
+        "operationId": "getTransaction",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/reconciliation/run": {
+      "post": {
+        "tags": ["Admin [ADMIN ONLY]"],
+        "operationId": "runReconciliation",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Reconciliation report persisted and returned",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReconciliationReportResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/reconciliation/report": {
+      "get": {
+        "tags": ["Admin [ADMIN ONLY]"],
+        "operationId": "getLatestReport",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Latest report returned",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReconciliationReportResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "404": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/reconciliation/reports": {
+      "get": {
+        "tags": ["Admin [ADMIN ONLY]"],
+        "operationId": "listReports",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated reports returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseReconciliationReportResponse"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "tags": ["Admin [ADMIN ONLY]"],
+        "operationId": "queryAuditLog",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "entity", "in": "query", "schema": { "type": "string" } },
+          { "name": "entityId", "in": "query", "schema": { "type": "string" } },
+          { "name": "requestId", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": { "type": "array", "items": { "type": "string" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated audit events returned",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PageResponseAuditLogResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "401": { "$ref": "#/components/responses/ProblemDetailResponse" },
+          "403": { "$ref": "#/components/responses/ProblemDetailResponse" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "IdempotencyKeyHeader": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$",
+        "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{3,64}$" }
+      }
+    },
+    "responses": {
+      "ProblemDetailResponse": {
+        "description": "RFC 7807 Problem Details",
+        "content": {
+          "application/problem+json": {
+            "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "DecimalValue": {
+        "oneOf": [{ "type": "number" }, { "type": "string" }]
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": ["ADMIN", "CUSTOMER"]
+      },
+      "AccountType": {
+        "type": "string",
+        "enum": ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE", "CUSTOMER_WALLET"]
+      },
+      "AccountStatus": {
+        "type": "string",
+        "enum": ["ACTIVE", "FROZEN", "CLOSED"]
+      },
+      "EntryDirection": {
+        "type": "string",
+        "enum": ["DEBIT", "CREDIT"]
+      },
+      "TransactionType": {
+        "type": "string",
+        "enum": ["TRANSFER", "DEPOSIT", "WITHDRAWAL", "REVERSAL"]
+      },
+      "TransactionStatus": {
+        "type": "string",
+        "enum": ["POSTED", "FAILED", "REVERSED"]
+      },
+      "ReconciliationStatus": {
+        "type": "string",
+        "enum": ["OK", "DRIFT_DETECTED"]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["email", "fullName", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 255 },
+          "fullName": { "type": "string", "minLength": 2, "maxLength": 150 },
+          "password": { "type": "string", "minLength": 12, "maxLength": 128 }
+        }
+      },
+      "RegistrationResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 255 },
+          "password": { "type": "string", "maxLength": 128 }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": ["refreshToken"],
+        "properties": {
+          "refreshToken": { "type": "string", "maxLength": 2048 }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "required": ["id", "email", "fullName", "roles", "createdAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "email": { "type": "string" },
+          "fullName": { "type": "string" },
+          "roles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/UserRole" }
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "required": ["tokenType", "accessToken", "expiresInSeconds", "refreshToken", "user"],
+        "properties": {
+          "tokenType": { "type": "string" },
+          "accessToken": { "type": "string" },
+          "expiresInSeconds": { "type": "integer", "format": "int64" },
+          "refreshToken": { "type": "string" },
+          "user": { "$ref": "#/components/schemas/UserResponse" }
+        }
+      },
+      "CreateAccountRequest": {
+        "type": "object",
+        "required": ["name", "type", "currency"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "type": { "$ref": "#/components/schemas/AccountType" },
+          "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+          "allowOverdraft": { "type": "boolean" },
+          "ownerId": { "type": "string", "format": "uuid", "nullable": true }
+        }
+      },
+      "AccountResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "name",
+          "type",
+          "currency",
+          "balance",
+          "allowOverdraft",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "type": { "$ref": "#/components/schemas/AccountType" },
+          "currency": { "type": "string" },
+          "balance": { "$ref": "#/components/schemas/DecimalValue" },
+          "allowOverdraft": { "type": "boolean" },
+          "status": { "$ref": "#/components/schemas/AccountStatus" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "BalanceResponse": {
+        "type": "object",
+        "required": ["accountId", "currency", "balance", "mode", "asOf"],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "currency": { "type": "string" },
+          "balance": { "$ref": "#/components/schemas/DecimalValue" },
+          "mode": { "type": "string" },
+          "asOf": { "type": "string", "format": "date-time" }
+        }
+      },
+      "DepositRequest": {
+        "type": "object",
+        "required": ["accountId", "amount"],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string" },
+          "description": { "type": "string", "maxLength": 500, "nullable": true },
+          "reference": { "type": "string", "maxLength": 128, "nullable": true }
+        }
+      },
+      "WithdrawalRequest": {
+        "type": "object",
+        "required": ["accountId", "amount"],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string" },
+          "description": { "type": "string", "maxLength": 500, "nullable": true },
+          "reference": { "type": "string", "maxLength": 128, "nullable": true }
+        }
+      },
+      "TransferRequest": {
+        "type": "object",
+        "required": ["fromAccountId", "toAccountId", "amount"],
+        "properties": {
+          "fromAccountId": { "type": "string", "format": "uuid" },
+          "toAccountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "string" },
+          "description": { "type": "string", "maxLength": 500, "nullable": true },
+          "reference": { "type": "string", "maxLength": 128, "nullable": true }
+        }
+      },
+      "ReverseTransactionRequest": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "maxLength": 500, "nullable": true }
+        }
+      },
+      "LedgerEntryResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "transactionId",
+          "accountId",
+          "direction",
+          "amount",
+          "balanceAfter",
+          "createdAt"
+        ],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "transactionId": { "type": "string", "format": "uuid" },
+          "accountId": { "type": "string", "format": "uuid" },
+          "direction": { "$ref": "#/components/schemas/EntryDirection" },
+          "amount": { "$ref": "#/components/schemas/DecimalValue" },
+          "balanceAfter": { "$ref": "#/components/schemas/DecimalValue" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TransactionResponse": {
+        "type": "object",
+        "required": ["id", "idempotencyKey", "type", "status", "createdAt", "entries"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "idempotencyKey": { "type": "string" },
+          "type": { "$ref": "#/components/schemas/TransactionType" },
+          "status": { "$ref": "#/components/schemas/TransactionStatus" },
+          "description": { "type": "string", "nullable": true },
+          "reference": { "type": "string", "nullable": true },
+          "reversalOf": { "type": "string", "format": "uuid", "nullable": true },
+          "requestId": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "entries": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LedgerEntryResponse" }
+          }
+        }
+      },
+      "AccountDiscrepancy": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "accountName",
+          "currency",
+          "cachedBalance",
+          "computedBalance",
+          "latestEntryBalanceAfter",
+          "difference",
+          "reason"
+        ],
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "accountName": { "type": "string" },
+          "currency": { "type": "string" },
+          "cachedBalance": { "$ref": "#/components/schemas/DecimalValue" },
+          "computedBalance": { "$ref": "#/components/schemas/DecimalValue" },
+          "latestEntryBalanceAfter": { "$ref": "#/components/schemas/DecimalValue" },
+          "difference": { "$ref": "#/components/schemas/DecimalValue" },
+          "reason": { "type": "string" }
+        }
+      },
+      "ReconciliationReportResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "accountsChecked",
+          "mismatchedAccounts",
+          "totalDiscrepancyCount",
+          "unbalancedTransactions",
+          "totalDebits",
+          "totalCredits",
+          "globalBalanced",
+          "currencyTotals",
+          "discrepancies",
+          "triggeredBy",
+          "createdAt"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "status": { "$ref": "#/components/schemas/ReconciliationStatus" },
+          "accountsChecked": { "type": "integer", "format": "int32" },
+          "mismatchedAccounts": { "type": "integer", "format": "int32" },
+          "totalDiscrepancyCount": { "type": "integer", "format": "int32" },
+          "unbalancedTransactions": { "type": "integer", "format": "int32" },
+          "totalDebits": { "$ref": "#/components/schemas/DecimalValue" },
+          "totalCredits": { "$ref": "#/components/schemas/DecimalValue" },
+          "globalBalanced": { "type": "boolean" },
+          "currencyTotals": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/DecimalValue" }
+          },
+          "discrepancies": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AccountDiscrepancy" }
+          },
+          "triggeredBy": { "type": "string" },
+          "requestId": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AuditLogResponse": {
+        "type": "object",
+        "required": ["id", "actor", "action", "entity", "payload", "createdAt"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "requestId": { "type": "string", "nullable": true },
+          "actor": { "type": "string" },
+          "action": { "type": "string" },
+          "entity": { "type": "string" },
+          "entityId": { "type": "string", "nullable": true },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PageResponseAccountResponse": {
+        "type": "object",
+        "required": ["content", "page", "size", "totalElements", "totalPages", "last"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AccountResponse" }
+          },
+          "page": { "type": "integer" },
+          "size": { "type": "integer" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "totalPages": { "type": "integer" },
+          "last": { "type": "boolean" }
+        }
+      },
+      "PageResponseLedgerEntryResponse": {
+        "type": "object",
+        "required": ["content", "page", "size", "totalElements", "totalPages", "last"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LedgerEntryResponse" }
+          },
+          "page": { "type": "integer" },
+          "size": { "type": "integer" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "totalPages": { "type": "integer" },
+          "last": { "type": "boolean" }
+        }
+      },
+      "PageResponseReconciliationReportResponse": {
+        "type": "object",
+        "required": ["content", "page", "size", "totalElements", "totalPages", "last"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReconciliationReportResponse" }
+          },
+          "page": { "type": "integer" },
+          "size": { "type": "integer" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "totalPages": { "type": "integer" },
+          "last": { "type": "boolean" }
+        }
+      },
+      "PageResponseAuditLogResponse": {
+        "type": "object",
+        "required": ["content", "page", "size", "totalElements", "totalPages", "last"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AuditLogResponse" }
+          },
+          "page": { "type": "integer" },
+          "size": { "type": "integer" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "totalPages": { "type": "integer" },
+          "last": { "type": "boolean" }
+        }
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "code": { "type": "string" },
+          "timestamp": { "type": "string" },
+          "requestId": { "type": "string" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
