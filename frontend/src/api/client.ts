@@ -29,13 +29,21 @@ export type TransferRequest = Omit<components['schemas']['TransferRequest'], 'am
 export type ReverseTransactionRequest = components['schemas']['ReverseTransactionRequest'];
 export type TransactionResponse = components['schemas']['TransactionResponse'];
 export type LedgerEntryResponse = components['schemas']['LedgerEntryResponse'];
+export type AccountDiscrepancy = components['schemas']['AccountDiscrepancy'];
 export type ReconciliationReportResponse = components['schemas']['ReconciliationReportResponse'];
-export type AuditLogResponse = components['schemas']['AuditLogResponse'];
+export type AuditLogResponse = Omit<components['schemas']['AuditLogResponse'], 'payload'> & {
+  payload?: Record<string, unknown>;
+};
 export type PageResponseAccount = components['schemas']['PageResponseAccountResponse'];
 export type PageResponseLedgerEntry = components['schemas']['PageResponseLedgerEntryResponse'];
 export type PageResponseReconciliation =
   components['schemas']['PageResponseReconciliationReportResponse'];
-export type PageResponseAuditLog = components['schemas']['PageResponseAuditLogResponse'];
+export type PageResponseAuditLog = Omit<
+  components['schemas']['PageResponseAuditLogResponse'],
+  'content'
+> & {
+  content?: AuditLogResponse[];
+};
 
 export interface IdempotentMutationResult<T> {
   data: T;

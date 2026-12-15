@@ -577,6 +577,14 @@ export function TransferPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={handleStartNewTransfer}>Send another transfer</Button>
+            {receipt.latestResult.data.id && (
+              <Link
+                to={`/app/transactions/${encodeURIComponent(receipt.latestResult.data.id)}`}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+              >
+                Inspect receipt
+              </Link>
+            )}
             <Link
               to="/app"
               className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"

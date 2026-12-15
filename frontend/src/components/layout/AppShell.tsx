@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
+  ClipboardList,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -124,19 +125,35 @@ export function AppShell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
             {isAdmin && (
-              <NavLink
-                to="/app/admin"
-                className={({ isActive }) =>
-                  `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
-                      : 'text-paper-muted hover:bg-paper-subtle dark:text-charcoal-muted dark:hover:bg-charcoal-elevated'
-                  }`
-                }
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Admin</span>
-              </NavLink>
+              <>
+                <NavLink
+                  to="/app/admin"
+                  end
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                        : 'text-paper-muted hover:bg-paper-subtle dark:text-charcoal-muted dark:hover:bg-charcoal-elevated'
+                    }`
+                  }
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Integrity Check</span>
+                </NavLink>
+                <NavLink
+                  to="/app/admin/audit"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                        : 'text-paper-muted hover:bg-paper-subtle dark:text-charcoal-muted dark:hover:bg-charcoal-elevated'
+                    }`
+                  }
+                >
+                  <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Audit Log</span>
+                </NavLink>
+              </>
             )}
           </nav>
         </header>
@@ -186,19 +203,38 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </NavLink>
                 ))}
                 {isAdmin && (
-                  <NavLink
-                    to="/app/admin"
-                    className={({ isActive }) =>
-                      `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
-                        isActive
-                          ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
-                          : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
-                      }`
-                    }
-                  >
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Admin</span>
-                  </NavLink>
+                  <div className="mt-4 space-y-1 border-t border-paper-hairline pt-3 dark:border-charcoal-border">
+                    <p className="px-3 pb-1 font-mono text-[11px] font-medium uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+                      Admin
+                    </p>
+                    <NavLink
+                      to="/app/admin"
+                      end
+                      className={({ isActive }) =>
+                        `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                            : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
+                        }`
+                      }
+                    >
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      <span>Integrity Check</span>
+                    </NavLink>
+                    <NavLink
+                      to="/app/admin/audit"
+                      className={({ isActive }) =>
+                        `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                            : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
+                        }`
+                      }
+                    >
+                      <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                      <span>Audit Log</span>
+                    </NavLink>
+                  </div>
                 )}
               </nav>
             </div>
