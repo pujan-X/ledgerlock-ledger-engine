@@ -50,4 +50,24 @@ describe('RFC 7807 error mapping', () => {
       password: 'Password must be at least 12 characters',
     });
   });
+
+  it('maps 403 on public endpoints or CORS rejections to a clear CORS guidance message', () => {
+    const publicErr = buildApiErrorFromPayload(403, null, undefined, {
+      isPublicEndpoint: true,
+      fallbackDetail: 'Invalid CORS request',
+    });
+
+    expect(publicErr.code).toBe('CORS_REJECTED');
+    expect(publicErr.detail).toBe('Invalid CORS request');
+    expect(publicErr.friendlyMessage).toContain('CORS_ALLOWED_ORIGINS');
+    expect(publicErr.friendlyMessage).not.toContain("don't have permission");
+
+    const protectedErr = buildApiErrorFromPayload(403, {
+      code: 'FORBIDDEN',
+      detail: 'Access denied',
+      requestId: 'req-403-auth',
+    });
+    expect(protectedErr.code).toBe('FORBIDDEN');
+    expect(protectedErr.friendlyMessage).toContain("don't have permission");
+  });
 });

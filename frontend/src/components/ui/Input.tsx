@@ -20,7 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+        className="block text-sm font-medium text-paper-ink dark:text-charcoal-ink"
       >
         {label}
       </label>
@@ -30,28 +30,26 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`min-h-[44px] w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+          className={`min-h-[44px] w-full rounded-md border bg-white px-3 py-2 text-sm text-paper-ink placeholder:text-stone-400 transition-colors duration-150 dark:bg-charcoal dark:text-charcoal-ink dark:placeholder:text-zinc-500 ${
             error
-              ? 'border-rose-500 focus:border-rose-500'
-              : 'border-slate-300 focus:border-emerald-500 dark:border-slate-700'
+              ? 'border-red-600 focus:border-red-600'
+              : 'border-paper-border focus:border-ledger dark:border-charcoal-border dark:focus:border-ledger-darkAccent'
           } ${rightAdornment ? 'pr-11' : ''} ${className}`}
           {...props}
         />
         {rightAdornment && (
-          <div className="absolute inset-y-0 right-0 flex items-center pr-2">{rightAdornment}</div>
+          <div className="absolute inset-y-0 right-0 flex items-center pr-1.5">
+            {rightAdornment}
+          </div>
         )}
       </div>
       {hint && !error && (
-        <p id={hintId} className="text-xs text-slate-500 dark:text-slate-400">
+        <p id={hintId} className="text-xs text-paper-muted dark:text-charcoal-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className="text-xs font-medium text-rose-600 dark:text-rose-400"
-        >
+        <p id={errorId} role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">
           {error}
         </p>
       )}

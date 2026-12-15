@@ -7,8 +7,11 @@ import { AuthProvider } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { GuestOnlyRoute, ProtectedRoute } from './features/auth/RouteGuards';
-import { AppHomePlaceholderPage } from './features/dashboard/AppHomePlaceholderPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
+import { PhasePlaceholderPage } from './features/dashboard/PhasePlaceholderPage';
 import { LandingPage } from './features/landing/LandingPage';
+import { DepositPage } from './features/transfers/DepositPage';
+import { TransferPage } from './features/transfers/TransferPage';
 import { ThemeProvider } from './lib/theme';
 
 const queryClient = new QueryClient({
@@ -36,7 +39,15 @@ export function App() {
                       <Route path="/register" element={<RegisterPage />} />
                     </Route>
                     <Route element={<ProtectedRoute />}>
-                      <Route path="/app" element={<AppHomePlaceholderPage />} />
+                      <Route path="/app" element={<DashboardPage mode="dashboard" />} />
+                      <Route path="/app/wallets" element={<DashboardPage mode="wallets" />} />
+                      <Route path="/app/deposit" element={<DepositPage />} />
+                      <Route path="/app/transfer" element={<TransferPage />} />
+                      <Route
+                        path="/app/statements"
+                        element={<PhasePlaceholderPage section="Statements" />}
+                      />
+                      <Route path="/app/admin" element={<PhasePlaceholderPage section="Admin" />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

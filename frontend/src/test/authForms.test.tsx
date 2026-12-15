@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -7,26 +8,31 @@ import { AuthProvider } from '../features/auth/AuthContext';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { ProtectedRoute } from '../features/auth/RouteGuards';
-import { AppHomePlaceholderPage } from '../features/dashboard/AppHomePlaceholderPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { ThemeProvider } from '../lib/theme';
 
 function renderWithProviders(initialRoute: string) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <MemoryRouter initialEntries={[initialRoute]}>
-            <Routes>
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route element={<ProtectedRoute />}>
-                <Route path="/app" element={<AppHomePlaceholderPage />} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
-        </AuthProvider>
-      </ToastProvider>
-    </ThemeProvider>,
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <MemoryRouter initialEntries={[initialRoute]}>
+              <Routes>
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/app" element={<DashboardPage />} />
+                </Route>
+              </Routes>
+            </MemoryRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -123,24 +129,38 @@ describe('Auth forms (Register & Login)', () => {
 
   it('logs in cleanly and redirects into protected /app workspace', async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          tokenType: 'Bearer',
-          accessToken: 'jwt-access-demo',
-          expiresInSeconds: 900,
-          refreshToken: 'jwt-refresh-demo',
-          user: {
-            id: 'user-99',
-            email: 'alice@example.com',
-            fullName: 'Alice Morgan',
-            roles: ['CUSTOMER'],
-            createdAt: '2026-12-13T10:00:00Z',
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      ),
-    );
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            tokenType: 'Bearer',
+            accessToken: 'jwt-access-demo',
+            expiresInSeconds: 900,
+            refreshToken: 'jwt-refresh-demo',
+            user: {
+              id: 'user-99',
+              email: 'alice@example.com',
+              fullName: 'Alice Morgan',
+              roles: ['CUSTOMER'],
+              createdAt: '2026-12-13T10:00:00Z',
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            content: [],
+            page: 0,
+            size: 100,
+            totalElements: 0,
+            totalPages: 0,
+            last: true,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
 
     renderWithProviders('/login');
 
@@ -154,5 +174,25 @@ describe('Auth forms (Register & Login)', () => {
     expect(screen.getByText('CUSTOMER ROLE')).toBeInTheDocument();
     expect(screen.queryByText('Admin Access Enabled')).not.toBeInTheDocument();
     expect(window.sessionStorage.getItem('ledgerlock_refresh_token')).toBe('jwt-refresh-demo');
+  });
+
+  it('shows clear CORS guidance with technical details on public endpoint 403', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('Invalid CORS request', {
+        status: 403,
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+    );
+
+    renderWithProviders('/register');
+
+    await user.type(screen.getByLabelText(/Display name/i), 'Alice Morgan');
+    await user.type(screen.getByLabelText(/Throwaway email/i), 'alice@example.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'Emerald-Vault-9921!');
+    await user.click(screen.getByRole('button', { name: /Submit registration/i }));
+
+    expect(await screen.findByText(/CORS_ALLOWED_ORIGINS/i)).toBeInTheDocument();
+    expect(screen.getByText(/detail: Invalid CORS request/i)).toBeInTheDocument();
   });
 });

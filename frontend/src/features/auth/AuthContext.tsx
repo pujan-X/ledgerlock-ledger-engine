@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .refreshSession()
       .then((auth) => {
         if (!cancelled) {
-          setUser(auth.user);
+          setUser(auth.user ?? null);
         }
       })
       .catch(() => {
@@ -56,6 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (credentials: LoginRequest): Promise<UserResponse> => {
     const auth = await apiClient.login(credentials);
+    if (!auth.user) {
+      throw new Error('Authentication response did not include a user profile.');
+    }
     setUser(auth.user);
     setSessionExpiredNotice(null);
     return auth.user;
@@ -77,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(() => {
     const isAuthenticated = user !== null;
-    const isAdmin = user?.roles.includes('ADMIN') ?? false;
+    const isAdmin = user?.roles?.includes('ADMIN') ?? false;
     return {
       user,
       isAuthenticated,

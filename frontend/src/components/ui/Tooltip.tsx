@@ -29,17 +29,17 @@ export function Tooltip({ label, explanation }: TooltipProps) {
         onBlur={() => {
           setOpen(false);
         }}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-emerald-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-ledger dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-ledger-darkAccent"
       >
-        <HelpCircle className="h-4 w-4" aria-hidden="true" />
+        <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open && (
         <span
           id={tooltipId}
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 text-left text-xs leading-relaxed text-slate-700 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-md border border-paper-border bg-white p-3 text-left text-xs leading-relaxed text-paper-ink shadow-sm dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink"
         >
-          <span className="mb-0.5 block font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="mb-0.5 block font-semibold text-ledger dark:text-ledger-darkAccent">
             {label}
           </span>
           {explanation}

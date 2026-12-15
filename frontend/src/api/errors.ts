@@ -1,6 +1,13 @@
-import type { components } from '../api/schema';
-
-export type ProblemDetail = components['schemas']['ProblemDetail'];
+export interface ProblemDetail {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  code?: string;
+  requestId?: string;
+  errors?: Record<string, string>;
+}
 
 export interface ApiErrorOptions {
   status: number;
@@ -28,6 +35,8 @@ const FRIENDLY_ERROR_MESSAGES: Record<string, string> = {
   UNAUTHORIZED:
     'Your email or password did not match, or your sign-in session ended. After 5 failed attempts, accounts temporarily lock for 15 minutes.',
   FORBIDDEN: "You don't have permission to view or change this resource.",
+  CORS_REJECTED:
+    'This public request was blocked by the server (HTTP 403), usually because CORS_ALLOWED_ORIGINS does not include your current browser origin.',
   ACCOUNT_NOT_FOUND: 'We could not find that wallet. Check the account ID and try again.',
   RESOURCE_NOT_FOUND: 'We could not find the requested record.',
   VALIDATION_ERROR: 'Please check the highlighted fields and try again.',
@@ -75,6 +84,13 @@ function parseFieldErrors(value: unknown): Record<string, string> | undefined {
     }
   }
   return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function looksLikeCorsRejection(detail?: string, isPublicEndpoint?: boolean): boolean {
+  if (isPublicEndpoint) {
+    return true;
+  }
+  return typeof detail === 'string' && /\bcors\b/i.test(detail);
 }
 
 export class LedgerApiError extends Error {
@@ -135,14 +151,32 @@ export function buildApiErrorFromPayload(
   status: number,
   payload: unknown,
   retryAfterSeconds?: number,
+  options?: { isPublicEndpoint?: boolean; fallbackDetail?: string },
 ): LedgerApiError {
   const obj = isRecord(payload) ? payload : {};
-  const code = asString(obj.code) ?? fallbackCodeForStatus(status);
+  const rawDetail =
+    asString(obj.detail) ??
+    (typeof payload === 'string' && payload.trim().length > 0
+      ? payload.trim()
+      : options?.fallbackDetail);
+
+  const isPublicOrCors403 =
+    status === 403 && looksLikeCorsRejection(rawDetail, options?.isPublicEndpoint);
+
+  const rawCode = asString(obj.code);
+  const code =
+    isPublicOrCors403 && (!rawCode || rawCode === 'FORBIDDEN')
+      ? 'CORS_REJECTED'
+      : (rawCode ?? fallbackCodeForStatus(status));
+
   const title = asString(obj.title) ?? `HTTP ${status}`;
-  const detail = asString(obj.detail) ?? title;
+  const detail = rawDetail ?? title;
   const requestId = asString(obj.requestId);
   const fieldErrors = parseFieldErrors(obj.errors);
-  const friendlyMessage = mapErrorCodeToMessage(code, detail, retryAfterSeconds);
+  const friendlyMessage = isPublicOrCors403
+    ? (FRIENDLY_ERROR_MESSAGES.CORS_REJECTED ??
+      'This public request was blocked by the server (HTTP 403).')
+    : mapErrorCodeToMessage(code, detail, retryAfterSeconds);
 
   return new LedgerApiError({
     status,

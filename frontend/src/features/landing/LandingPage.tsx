@@ -1,17 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCheck,
-  Code2,
-  ExternalLink,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { BookOpen, Code2, ExternalLink, FileCode2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { env } from '../../config/env';
 import { DoubleEntryVisual } from './DoubleEntryVisual';
@@ -19,221 +7,203 @@ import { DoubleEntryVisual } from './DoubleEntryVisual';
 const HOW_IT_WORKS = [
   {
     step: '01',
-    title: 'Open a demo wallet',
-    description:
-      'Sign up with a throwaway email and create a USD, EUR, INR, or GBP test wallet in seconds.',
+    title: 'Create a test wallet',
+    description: 'Sign up with a throwaway email and open a USD, EUR, INR, or GBP wallet.',
   },
   {
     step: '02',
-    title: 'Add fake money & send',
+    title: 'Deposit and transfer',
     description:
-      'Deposit test funds and transfer to another wallet. Every move records matching money-out and money-in lines.',
+      'Add test funds and send between wallets. Every movement records two matching lines.',
   },
   {
     step: '03',
-    title: 'Prove every number',
+    title: 'Verify the books',
     description:
-      'Tap "Retry demo" to prove duplicate clicks never charge twice, and inspect the balanced ledger proof.',
+      'Re-send requests with the same safety key or inspect raw statement entries anytime.',
   },
 ];
 
 export function LandingPage() {
-  const reducedMotion = useReducedMotion();
-
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
       {/* Hero */}
-      <section className="grid items-center gap-10 lg:grid-cols-12">
-        <motion.div
-          initial={reducedMotion ? undefined : { opacity: 0, y: 12 }}
-          animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="space-y-6 lg:col-span-6"
-        >
-          <Badge tone="emerald">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Interactive Financial Ledger Sandbox
-          </Badge>
+      <section className="grid items-start gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-6">
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+            Double-entry ledger sandbox
+          </p>
 
-          <h1 className="text-4xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-paper-ink sm:text-3xl dark:text-charcoal-ink">
             Every rupee is recorded twice, so the books always balance.
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-            Try it with fake money: create wallets, add test funds, send payments safely even if you
-            click twice, and see the exact proof that nothing was lost.
+          <p className="text-sm leading-relaxed text-paper-muted sm:text-base dark:text-charcoal-muted">
+            Create test wallets with fake money, transfer funds safely even across retries, and read
+            the exact ledger entries behind every balance.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/register"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-base font-semibold text-slate-950 shadow-sm shadow-emerald-500/25 transition-colors hover:bg-emerald-400"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-ledger px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
             >
-              <span>Try the demo</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Try the demo
             </Link>
             <Link
               to="/login"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-300 bg-white/80 px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-surface-dark dark:text-slate-100 dark:hover:bg-elevated-dark"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-paper-border bg-white px-5 py-2.5 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
             >
               Sign in
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         <div className="lg:col-span-6">
           <DoubleEntryVisual />
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mt-20" aria-labelledby="how-it-works-heading">
-        <div className="mb-8">
-          <h2
-            id="how-it-works-heading"
-            className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl"
-          >
-            How it works
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            No finance jargon needed — see double-entry bookkeeping in three simple steps.
-          </p>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {HOW_IT_WORKS.map((item) => (
-            <Card key={item.step} className="relative flex flex-col justify-between">
-              <div>
-                <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  STEP {item.step}
-                </span>
-                <h3 className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {item.description}
-                </p>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Three benefit cards */}
-      <section className="mt-16" aria-labelledby="guarantees-heading">
+      {/* How it works + Guarantees */}
+      <section
+        className="mt-12 border-t border-paper-border pt-10 dark:border-charcoal-border"
+        aria-labelledby="how-it-works-heading"
+      >
         <h2
-          id="guarantees-heading"
-          className="mb-8 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl"
+          id="how-it-works-heading"
+          className="text-lg font-semibold tracking-tight text-paper-ink dark:text-charcoal-ink"
         >
-          Built like real money infrastructure
+          How it works
         </h2>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          <Card glow>
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <CheckCheck className="h-5 w-5" aria-hidden="true" />
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
+          {HOW_IT_WORKS.map((item) => (
+            <div
+              key={item.step}
+              className="rounded-lg border border-paper-border bg-white p-4 dark:border-charcoal-border dark:bg-charcoal-surface"
+            >
+              <span className="font-mono text-xs font-medium text-ledger tabular-figures dark:text-ledger-darkAccent">
+                STEP {item.step}
+              </span>
+              <h3 className="mt-1.5 text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
+                {item.title}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-paper-muted dark:text-charcoal-muted">
+                {item.description}
+              </p>
             </div>
-            <h3 className="flex items-center gap-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+          ))}
+        </div>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-3" aria-label="Core accounting guarantees">
+          <div className="rounded-lg border border-paper-border bg-white p-4 dark:border-charcoal-border dark:bg-charcoal-surface">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
               <span>Never lose a cent</span>
               <Tooltip
                 label="Ledger"
-                explanation="An append-only history book of every money movement. Past records can never be edited or erased—mistakes are fixed with a clear reversal."
+                explanation="An append-only history book of every money movement. Past records can never be edited or erased; mistakes are corrected with a reversal entry."
               />
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Every movement writes two equal opposite lines inside one database lock. You cannot
-              create money out of thin air or spend below zero.
+            <p className="mt-1 text-xs leading-relaxed text-paper-muted dark:text-charcoal-muted">
+              Ordered row locks write balanced debit and credit entries atomically. Non-overdraft
+              wallets cannot drop below zero.
             </p>
-          </Card>
+          </div>
 
-          <Card glow>
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
-              <RefreshCw className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <h3 className="flex items-center gap-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-lg border border-paper-border bg-white p-4 dark:border-charcoal-border dark:bg-charcoal-surface">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
               <span>Safe to retry</span>
               <Tooltip
                 label="Idempotency"
-                explanation="Each action carries a unique safety key. Double-clicking or retrying after a flaky network returns the original result and never charges twice."
+                explanation="Each operation carries an Idempotency-Key header. Retrying after a timeout returns the original receipt without charging again."
               />
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Double-clicking or retrying after a dropped connection never charges you twice—the
-              server recognizes the safety key and hands back the first receipt.
+            <p className="mt-1 text-xs leading-relaxed text-paper-muted dark:text-charcoal-muted">
+              Duplicate clicks reuse the same request key, so the server replays the original
+              transaction rather than moving money twice.
             </p>
-          </Card>
+          </div>
 
-          <Card glow>
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <h3 className="flex items-center gap-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-lg border border-paper-border bg-white p-4 dark:border-charcoal-border dark:bg-charcoal-surface">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
               <span>Always provable</span>
               <Tooltip
                 label="Reconciliation"
-                explanation="An automated audit check that sums every raw ledger entry from scratch and proves each wallet balance matches and the global sum is zero."
+                explanation="A read-only audit scan that recomputes every wallet balance from raw entries and checks that per-currency totals net to zero."
               />
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Admins can run a read-only integrity check at any time to verify every wallet balance
-              against raw entries without blocking transfers.
+            <p className="mt-1 text-xs leading-relaxed text-paper-muted dark:text-charcoal-muted">
+              Read-only reconciliation scans compare every wallet against raw entries without
+              blocking transfers.
             </p>
-          </Card>
+          </div>
         </div>
       </section>
 
-      {/* For developers strip */}
-      <section className="mt-16" aria-labelledby="developers-heading">
-        <Card className="flex flex-col justify-between gap-6 border-emerald-500/20 sm:flex-row sm:items-center">
+      {/* For developers */}
+      <section
+        className="mt-12 border-t border-paper-border pt-8 dark:border-charcoal-border"
+        aria-labelledby="developers-heading"
+      >
+        <div className="flex flex-col justify-between gap-4 rounded-lg border border-paper-border bg-white p-5 sm:flex-row sm:items-center dark:border-charcoal-border dark:bg-charcoal-surface">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
               For developers
             </p>
             <h2
               id="developers-heading"
-              className="mt-1 text-xl font-bold text-slate-900 dark:text-white"
+              className="mt-1 text-base font-semibold text-paper-ink dark:text-charcoal-ink"
             >
-              Explore the Spring Boot + PostgreSQL engine under the hood
+              Spring Boot, PostgreSQL 16, Flyway, and Redis
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Pessimistic lock ordering, Redis + DB idempotency, OpenAPI specs, and concurrency test
-              proofs.
+            <p className="mt-0.5 text-xs text-paper-muted dark:text-charcoal-muted">
+              Pessimistic lock ordering, append-only triggers, OpenAPI 3 specification, and JMeter
+              load reports.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={env.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-paper-border bg-paper px-3.5 py-2 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
             >
-              <Code2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              <Code2
+                className="h-3.5 w-3.5 text-ledger dark:text-ledger-darkAccent"
+                aria-hidden="true"
+              />
               <span>GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
             </a>
             <a
               href={env.swaggerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-paper-border bg-paper px-3.5 py-2 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
             >
-              <Sparkles className="h-4 w-4 text-teal-500" aria-hidden="true" />
+              <FileCode2
+                className="h-3.5 w-3.5 text-ledger dark:text-ledger-darkAccent"
+                aria-hidden="true"
+              />
               <span>Swagger UI</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
             </a>
             <a
               href={env.readmeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-paper-border bg-paper px-3.5 py-2 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
             >
-              <BookOpen className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              <BookOpen
+                className="h-3.5 w-3.5 text-ledger dark:text-ledger-darkAccent"
+                aria-hidden="true"
+              />
               <span>README</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
             </a>
           </div>
-        </Card>
+        </div>
       </section>
     </div>
   );

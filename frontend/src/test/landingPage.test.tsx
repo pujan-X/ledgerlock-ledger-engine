@@ -38,6 +38,8 @@ describe('Landing page & global shell', () => {
         name: /Every rupee is recorded twice, so the books always balance\./i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Two-column T-account ledger/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Two-column T-account ledger/i })).toBeInTheDocument();
     expect(screen.getByText(/Balanced: 500\.00 = 500\.00/i)).toBeInTheDocument();
     expect(screen.getByText('Never lose a cent')).toBeInTheDocument();
     expect(screen.getByText('Safe to retry')).toBeInTheDocument();

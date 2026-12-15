@@ -1,119 +1,173 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
-import { useEffect, useState } from 'react';
-
 export function DoubleEntryVisual() {
-  const reducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState(0);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      setPhase(2);
-      return;
-    }
-    const interval = window.setInterval(() => {
-      setPhase((prev) => (prev + 1) % 3);
-    }, 2200);
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [reducedMotion]);
-
-  const entriesVisible = reducedMotion || phase >= 1;
-  const balancedLit = reducedMotion || phase >= 2;
-
   return (
-    <div
-      className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-surface-dark/90 dark:shadow-glow"
-      aria-label="Animated double-entry ledger illustration showing 500.00 INR leaving Wallet A and entering Wallet B with matching ledger lines"
+    <figure
+      className="rounded-lg border border-paper-border bg-white p-5 dark:border-charcoal-border dark:bg-charcoal-surface"
+      aria-label="Static double-entry T-account diagram showing 500.00 in Money out matching 500.00 in Money in"
     >
-      <div className="mb-5 flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          Live Double-Entry Flow
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-paper-hairline pb-2.5 dark:border-charcoal-border">
+        <span className="text-xs font-medium uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          Transaction T-Account
         </span>
-        <motion.div
-          animate={balancedLit ? { scale: 1, opacity: 1 } : { scale: 0.96, opacity: 0.55 }}
-          transition={{ duration: 0.35 }}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-            balancedLit
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-              : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
-          }`}
-        >
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-green-800/25 bg-ledger-soft px-2 py-0.5 font-mono text-xs font-medium text-ledger tabular-figures dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 8.5L6.5 11.5L12.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span>Balanced: 500.00 = 500.00</span>
-        </motion.div>
+        </span>
       </div>
 
-      {/* Wallets row */}
-      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Wallet A (Sender)
-          </p>
-          <p className="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">
-            ₹1,500.00
-          </p>
-          <p className="mt-0.5 font-mono text-xs font-medium text-rose-600 dark:text-rose-400">
-            - ₹500.00 out
-          </p>
-        </div>
+      <svg
+        viewBox="0 0 460 198"
+        role="img"
+        aria-label="Two-column T-account ledger: Money out Debit Wallet A 500.00 INR on the left, Money in Credit Wallet B 500.00 INR on the right, both totaling 500.00."
+        className="w-full text-paper-ink dark:text-charcoal-ink"
+      >
+        {/* Top horizontal rule of the T */}
+        <line
+          x1="8"
+          y1="34"
+          x2="452"
+          y2="34"
+          className="stroke-paper-ink dark:stroke-charcoal-ink"
+          strokeWidth="1.5"
+        />
+        {/* Vertical center rule of the T */}
+        <line
+          x1="230"
+          y1="10"
+          x2="230"
+          y2="188"
+          className="stroke-paper-ink dark:stroke-charcoal-ink"
+          strokeWidth="1.5"
+        />
 
-        <div className="flex items-center justify-center py-1">
-          <motion.div
-            animate={reducedMotion ? undefined : { x: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-            className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-          >
-            <span className="font-mono">₹500.00</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </motion.div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Wallet B (Recipient)
-          </p>
-          <p className="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">
-            ₹500.00
-          </p>
-          <p className="mt-0.5 font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            + ₹500.00 in
-          </p>
-        </div>
-      </div>
-
-      {/* Matching ledger lines */}
-      <div className="mt-4 space-y-2">
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Two matching permanent ledger records
-        </p>
-        <motion.div
-          initial={false}
-          animate={{ opacity: entriesVisible ? 1 : 0.45, y: entriesVisible ? 0 : 4 }}
-          transition={{ duration: 0.3 }}
-          className="flex items-center justify-between rounded-xl border border-rose-500/20 bg-rose-500/5 px-3.5 py-2.5 text-xs"
+        {/* Column headers */}
+        <text
+          x="18"
+          y="22"
+          className="fill-paper-ink text-[12px] font-semibold dark:fill-charcoal-ink"
         >
-          <span className="font-medium text-slate-800 dark:text-slate-200">
-            Line 1 · Money out (Debit) · Wallet A
-          </span>
-          <span className="font-mono font-semibold text-rose-600 dark:text-rose-400">-₹500.00</span>
-        </motion.div>
-        <motion.div
-          initial={false}
-          animate={{ opacity: entriesVisible ? 1 : 0.45, y: entriesVisible ? 0 : 4 }}
-          transition={{ duration: 0.3, delay: reducedMotion ? 0 : 0.1 }}
-          className="flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs"
+          Money out
+        </text>
+        <text
+          x="216"
+          y="22"
+          textAnchor="end"
+          className="fill-paper-muted text-[11px] font-medium dark:fill-charcoal-muted"
         >
-          <span className="font-medium text-slate-800 dark:text-slate-200">
-            Line 2 · Money in (Credit) · Wallet B
-          </span>
-          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-            +₹500.00
-          </span>
-        </motion.div>
-      </div>
-    </div>
+          DEBIT
+        </text>
+
+        <text
+          x="244"
+          y="22"
+          className="fill-paper-ink text-[12px] font-semibold dark:fill-charcoal-ink"
+        >
+          Money in
+        </text>
+        <text
+          x="442"
+          y="22"
+          textAnchor="end"
+          className="fill-paper-muted text-[11px] font-medium dark:fill-charcoal-muted"
+        >
+          CREDIT
+        </text>
+
+        {/* Left entry row */}
+        <text
+          x="18"
+          y="64"
+          className="fill-paper-ink text-[12px] font-medium dark:fill-charcoal-ink"
+        >
+          Wallet A
+        </text>
+        <text x="18" y="82" className="fill-paper-muted text-[11px] dark:fill-charcoal-muted">
+          Transfer sender
+        </text>
+        <text
+          x="216"
+          y="64"
+          textAnchor="end"
+          className="fill-red-700 font-mono text-[12px] font-medium tabular-figures dark:fill-red-400"
+        >
+          500.00
+        </text>
+
+        {/* Right entry row */}
+        <text
+          x="244"
+          y="64"
+          className="fill-paper-ink text-[12px] font-medium dark:fill-charcoal-ink"
+        >
+          Wallet B
+        </text>
+        <text x="244" y="82" className="fill-paper-muted text-[11px] dark:fill-charcoal-muted">
+          Transfer recipient
+        </text>
+        <text
+          x="442"
+          y="64"
+          textAnchor="end"
+          className="fill-ledger font-mono text-[12px] font-medium tabular-figures dark:fill-emerald-400"
+        >
+          500.00
+        </text>
+
+        {/* Totals divider */}
+        <line
+          x1="8"
+          y1="146"
+          x2="452"
+          y2="146"
+          className="stroke-paper-border dark:stroke-charcoal-border"
+          strokeWidth="1"
+        />
+
+        {/* Totals row */}
+        <text
+          x="18"
+          y="170"
+          className="fill-paper-muted text-[11px] font-medium uppercase dark:fill-charcoal-muted"
+        >
+          Total
+        </text>
+        <text
+          x="216"
+          y="170"
+          textAnchor="end"
+          className="fill-paper-ink font-mono text-[13px] font-semibold tabular-figures dark:fill-charcoal-ink"
+        >
+          500.00
+        </text>
+
+        <text
+          x="244"
+          y="170"
+          className="fill-paper-muted text-[11px] font-medium uppercase dark:fill-charcoal-muted"
+        >
+          Total
+        </text>
+        <text
+          x="442"
+          y="170"
+          textAnchor="end"
+          className="fill-paper-ink font-mono text-[13px] font-semibold tabular-figures dark:fill-charcoal-ink"
+        >
+          500.00
+        </text>
+      </svg>
+
+      <figcaption className="mt-2 border-t border-paper-hairline pt-2.5 text-xs text-paper-muted dark:border-charcoal-border dark:text-charcoal-muted">
+        One transfer writes two immutable entries inside the same database lock. Sum of debits
+        always equals sum of credits.
+      </figcaption>
+    </figure>
   );
 }

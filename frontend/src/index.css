@@ -1,7 +1,7 @@
-@import '@fontsource/plus-jakarta-sans/400.css';
-@import '@fontsource/plus-jakarta-sans/500.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
 @import '@fontsource/jetbrains-mono/600.css';
@@ -13,24 +13,22 @@
 @layer base {
   html {
     font-family:
-      'Plus Jakarta Sans',
+      Inter,
       system-ui,
       -apple-system,
       sans-serif;
-    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   body {
-    @apply bg-canvas-light text-slate-900 transition-colors duration-200 dark:bg-canvas-dark dark:text-slate-100;
+    @apply bg-paper text-paper-ink antialiased dark:bg-charcoal dark:text-charcoal-ink;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-white dark:ring-offset-canvas-dark;
+    @apply outline-none ring-2 ring-ledger ring-offset-2 ring-offset-paper dark:ring-ledger-darkAccent dark:ring-offset-charcoal;
   }
 }
 
-.fintech-grid {
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 40%),
-    radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.12), transparent 36%);
+.tabular-figures {
+  font-variant-numeric: tabular-nums;
 }

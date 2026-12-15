@@ -4,1798 +4,1798 @@
  */
 
 export interface paths {
-    "/api/v1/withdrawals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Withdraw funds from an owned wallet
-         * @description Debits the source account and credits the per-currency system settlement account.
-         */
-        post: operations["withdrawal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  '/api/v1/withdrawals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/transfers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Transfer funds atomically between two active same-currency accounts
-         * @description Locks accounts in canonical UUID order using SELECT ... FOR UPDATE before debiting source and crediting destination.
-         */
-        post: operations["transfer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Withdraw funds from an owned wallet
+     * @description Debits the source account and credits the per-currency system settlement account.
+     */
+    post: operations['withdrawal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/transfers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/transactions/{id}/reverse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * [ADMIN ONLY] Create a compensating reversal transaction
-         * @description Locks the original transaction row and affected accounts in ascending order, posts swapped ledger legs, and marks the original REVERSED without mutating historical entries.
-         */
-        post: operations["reverseTransaction"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Transfer funds atomically between two active same-currency accounts
+     * @description Locks accounts in canonical UUID order using SELECT ... FOR UPDATE before debiting source and crediting destination.
+     */
+    post: operations['transfer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/transactions/{id}/reverse': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/deposits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Deposit external funds into an owned wallet
-         * @description Debits the per-currency system settlement account and credits the target wallet.
-         */
-        post: operations["deposit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * [ADMIN ONLY] Create a compensating reversal transaction
+     * @description Locks the original transaction row and affected accounts in ascending order, posts swapped ledger legs, and marks the original REVERSED without mutating historical entries.
+     */
+    post: operations['reverseTransaction'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/deposits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register a new customer account (always returns 202 to prevent enumeration)
-         * @description Self-registration always creates a CUSTOMER user with BCrypt password hashing and password strength enforcement.
-         */
-        post: operations["register"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Deposit external funds into an owned wallet
+     * @description Debits the per-currency system settlement account and credits the target wallet.
+     */
+    post: operations['deposit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rotate a valid refresh token for a new access + refresh token pair */
-        post: operations["refresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Register a new customer account (always returns 202 to prevent enumeration)
+     * @description Self-registration always creates a CUSTOMER user with BCrypt password hashing and password strength enforcement.
+     */
+    post: operations['register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke the active refresh-token session family */
-        post: operations["logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Rotate a valid refresh token for a new access + refresh token pair */
+    post: operations['refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Authenticate credentials and issue access (15m) + rotating refresh JWT tokens */
-        post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Revoke the active refresh-token session family */
+    post: operations['logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/admin/reconciliation/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * [ADMIN ONLY] Trigger a non-blocking snapshot reconciliation run
-         * @description Runs inside a READ ONLY + REPEATABLE READ transaction so MVCC snapshot verification never locks accounts.
-         */
-        post: operations["runReconciliation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Authenticate credentials and issue access (15m) + rotating refresh JWT tokens */
+    post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reconciliation/run': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List accounts (owned accounts for CUSTOMER; all accounts for ADMIN; max page size 100) */
-        get: operations["listAccounts"];
-        put?: never;
-        /**
-         * Create a new ledger account
-         * @description CUSTOMER callers may create CUSTOMER_WALLET accounts for themselves only; ASSET, LIABILITY, EQUITY, REVENUE, and EXPENSE types require ADMIN.
-         */
-        post: operations["createAccount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * [ADMIN ONLY] Trigger a non-blocking snapshot reconciliation run
+     * @description Runs inside a READ ONLY + REPEATABLE READ transaction so MVCC snapshot verification never locks accounts.
+     */
+    post: operations['runReconciliation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/accounts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/transactions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fetch a transaction and its immutable double-entry ledger entries */
-        get: operations["getTransaction"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** List accounts (owned accounts for CUSTOMER; all accounts for ADMIN; max page size 100) */
+    get: operations['listAccounts'];
+    put?: never;
+    /**
+     * Create a new ledger account
+     * @description CUSTOMER callers may create CUSTOMER_WALLET accounts for themselves only; ASSET, LIABILITY, EQUITY, REVENUE, and EXPENSE types require ADMIN.
+     */
+    post: operations['createAccount'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/transactions/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/admin/reconciliation/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** [ADMIN ONLY] Get paginated reconciliation history */
-        get: operations["listReports"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Fetch a transaction and its immutable double-entry ledger entries */
+    get: operations['getTransaction'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reconciliation/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/admin/reconciliation/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** [ADMIN ONLY] Get the latest reconciliation report */
-        get: operations["getLatestReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** [ADMIN ONLY] Get paginated reconciliation history */
+    get: operations['listReports'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/reconciliation/report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/admin/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** [ADMIN ONLY] Query append-only audit log entries (max page size 100) */
-        get: operations["queryAuditLog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** [ADMIN ONLY] Get the latest reconciliation report */
+    get: operations['getLatestReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/accounts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get account details by ID */
-        get: operations["getAccount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** [ADMIN ONLY] Query append-only audit log entries (max page size 100) */
+    get: operations['queryAuditLog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/accounts/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/accounts/{id}/entries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get paginated ledger entries statement for an account (newest first) */
-        get: operations["getAccountEntries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get account details by ID */
+    get: operations['getAccount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/accounts/{id}/entries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/accounts/{id}/balance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get account balance (cached by default, or ?mode=computed from ledger_entries) */
-        get: operations["getAccountBalance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get paginated ledger entries statement for an account (newest first) */
+    get: operations['getAccountEntries'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/accounts/{id}/balance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /** Get account balance (cached by default, or ?mode=computed from ledger_entries) */
+    get: operations['getAccountBalance'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        WithdrawalRequest: {
-            /**
-             * Format: uuid
-             * @description Source wallet account UUID
-             * @example 11111111-1111-1111-1111-111111111111
-             */
-            accountId: string;
-            /**
-             * @description Positive monetary amount with up to 4 decimal places
-             * @example 50
-             */
-            amount: number;
-            /**
-             * @description Optional human-readable memo
-             * @example ATM / wire payout
-             */
-            description?: string;
-            /**
-             * @description Optional external correlation reference
-             * @example WIRE-10492
-             */
-            reference?: string;
-        };
-        LedgerEntryResponse: {
-            /** Format: int64 */
-            id?: number;
-            /** Format: uuid */
-            transactionId?: string;
-            /** Format: uuid */
-            accountId?: string;
-            /** @enum {string} */
-            direction?: "DEBIT" | "CREDIT";
-            amount?: number;
-            balanceAfter?: number;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        TransactionResponse: {
-            /** Format: uuid */
-            id?: string;
-            idempotencyKey?: string;
-            /** @enum {string} */
-            type?: "TRANSFER" | "DEPOSIT" | "WITHDRAWAL" | "REVERSAL";
-            /** @enum {string} */
-            status?: "POSTED" | "FAILED" | "REVERSED";
-            description?: string;
-            reference?: string;
-            /** Format: uuid */
-            reversalOf?: string;
-            requestId?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            entries?: components["schemas"]["LedgerEntryResponse"][];
-        };
-        TransferRequest: {
-            /**
-             * Format: uuid
-             * @description Source account UUID (DEBIT leg)
-             * @example 11111111-1111-1111-1111-111111111111
-             */
-            fromAccountId: string;
-            /**
-             * Format: uuid
-             * @description Destination account UUID (CREDIT leg)
-             * @example 22222222-2222-2222-2222-222222222222
-             */
-            toAccountId: string;
-            /**
-             * @description Positive transfer amount with up to 4 decimal places
-             * @example 75.25
-             */
-            amount: number;
-            /**
-             * @description Optional transfer description
-             * @example Invoice #4821 settlement
-             */
-            description?: string;
-            /**
-             * @description Optional external reference
-             * @example INV-4821
-             */
-            reference?: string;
-        };
-        ReverseTransactionRequest: {
-            /**
-             * @description Optional audit justification for reversing the transaction
-             * @example Duplicate merchant settlement requested by ops
-             */
-            reason?: string;
-        };
-        DepositRequest: {
-            /**
-             * Format: uuid
-             * @description Target wallet account UUID
-             * @example 11111111-1111-1111-1111-111111111111
-             */
-            accountId: string;
-            /**
-             * @description Positive monetary amount with up to 4 decimal places
-             * @example 250
-             */
-            amount: number;
-            /**
-             * @description Optional human-readable memo
-             * @example ACH funding deposit
-             */
-            description?: string;
-            /**
-             * @description Optional external correlation reference
-             * @example ACH-90421
-             */
-            reference?: string;
-        };
-        RegisterRequest: {
-            /**
-             * @description Unique customer email address
-             * @example alice@ledgerlock.dev
-             */
-            email?: string;
-            /**
-             * @description Full legal or display name
-             * @example Alice Morgan
-             */
-            fullName?: string;
-            /**
-             * @description Password (12-128 characters, not common, must not embed email local part)
-             * @example Vault-Ledger-Pass#2026
-             */
-            password?: string;
-        };
-        RegistrationResponse: {
-            status?: string;
-            message?: string;
-        };
-        RefreshTokenRequest: {
-            /**
-             * @description Opaque/JWT refresh token returned by /login or /refresh
-             * @example eyJhbGciOiJIUzI1NiJ9...
-             */
-            refreshToken?: string;
-        };
-        AuthResponse: {
-            tokenType?: string;
-            accessToken?: string;
-            /** Format: int64 */
-            expiresInSeconds?: number;
-            refreshToken?: string;
-            user?: components["schemas"]["UserResponse"];
-        };
-        UserResponse: {
-            /** Format: uuid */
-            id?: string;
-            email?: string;
-            fullName?: string;
-            roles?: ("ADMIN" | "CUSTOMER")[];
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        LoginRequest: {
-            /**
-             * @description Registered email address
-             * @example alice@ledgerlock.dev
-             */
-            email?: string;
-            /**
-             * @description Account password
-             * @example Vault-Ledger-Pass#2026
-             */
-            password?: string;
-        };
-        AccountDiscrepancy: {
-            /** Format: uuid */
-            accountId?: string;
-            accountName?: string;
-            currency?: string;
-            cachedBalance?: number;
-            computedBalance?: number;
-            latestEntryBalanceAfter?: number;
-            difference?: number;
-            reason?: string;
-        };
-        ReconciliationReportResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            status?: "OK" | "DRIFT_DETECTED";
-            /** Format: int32 */
-            accountsChecked?: number;
-            /** Format: int32 */
-            mismatchedAccounts?: number;
-            /** Format: int32 */
-            totalDiscrepancyCount?: number;
-            /** Format: int32 */
-            unbalancedTransactions?: number;
-            totalDebits?: number;
-            totalCredits?: number;
-            globalBalanced?: boolean;
-            currencyTotals?: {
-                [key: string]: number;
-            };
-            discrepancies?: components["schemas"]["AccountDiscrepancy"][];
-            triggeredBy?: string;
-            requestId?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CreateAccountRequest: {
-            /**
-             * @description Human-readable account label
-             * @example Alice USD Checking
-             */
-            name?: string;
-            /**
-             * @description Account classification (CUSTOMER callers are restricted to CUSTOMER_WALLET)
-             * @example CUSTOMER_WALLET
-             * @enum {string}
-             */
-            type: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE" | "CUSTOMER_WALLET";
-            /**
-             * @description ISO-4217 uppercase 3-letter currency code
-             * @example USD
-             */
-            currency?: string;
-            /**
-             * @description Whether negative balance is permitted (non-CUSTOMER_WALLET admin accounts only)
-             * @example false
-             */
-            allowOverdraft?: boolean;
-            /**
-             * Format: uuid
-             * @description Optional target owner UUID (ADMIN only; ignored/rejected if different for CUSTOMER)
-             */
-            ownerId?: string;
-        };
-        AccountResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            ownerId?: string;
-            name?: string;
-            /** @enum {string} */
-            type?: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE" | "CUSTOMER_WALLET";
-            currency?: string;
-            balance?: number;
-            allowOverdraft?: boolean;
-            /** @enum {string} */
-            status?: "ACTIVE" | "FROZEN" | "CLOSED";
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        Pageable: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            sort?: string[];
-        };
-        PageResponseReconciliationReportResponse: {
-            content?: components["schemas"]["ReconciliationReportResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            last?: boolean;
-        };
-        AuditLogResponse: {
-            /** Format: int64 */
-            id?: number;
-            requestId?: string;
-            actor?: string;
-            action?: string;
-            entity?: string;
-            entityId?: string;
-            payload?: {
-                [key: string]: Record<string, never>;
-            };
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        PageResponseAuditLogResponse: {
-            content?: components["schemas"]["AuditLogResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            last?: boolean;
-        };
-        PageResponseAccountResponse: {
-            content?: components["schemas"]["AccountResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            last?: boolean;
-        };
-        PageResponseLedgerEntryResponse: {
-            content?: components["schemas"]["LedgerEntryResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            last?: boolean;
-        };
-        BalanceResponse: {
-            /** Format: uuid */
-            accountId?: string;
-            currency?: string;
-            balance?: number;
-            mode?: string;
-            /** Format: date-time */
-            asOf?: string;
-        };
+  schemas: {
+    WithdrawalRequest: {
+      /**
+       * Format: uuid
+       * @description Source wallet account UUID
+       * @example 11111111-1111-1111-1111-111111111111
+       */
+      accountId: string;
+      /**
+       * @description Positive monetary amount with up to 4 decimal places
+       * @example 50
+       */
+      amount: number;
+      /**
+       * @description Optional human-readable memo
+       * @example ATM / wire payout
+       */
+      description?: string;
+      /**
+       * @description Optional external correlation reference
+       * @example WIRE-10492
+       */
+      reference?: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    LedgerEntryResponse: {
+      /** Format: int64 */
+      id?: number;
+      /** Format: uuid */
+      transactionId?: string;
+      /** Format: uuid */
+      accountId?: string;
+      /** @enum {string} */
+      direction?: 'DEBIT' | 'CREDIT';
+      amount?: number;
+      balanceAfter?: number;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    TransactionResponse: {
+      /** Format: uuid */
+      id?: string;
+      idempotencyKey?: string;
+      /** @enum {string} */
+      type?: 'TRANSFER' | 'DEPOSIT' | 'WITHDRAWAL' | 'REVERSAL';
+      /** @enum {string} */
+      status?: 'POSTED' | 'FAILED' | 'REVERSED';
+      description?: string;
+      reference?: string;
+      /** Format: uuid */
+      reversalOf?: string;
+      requestId?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      entries?: components['schemas']['LedgerEntryResponse'][];
+    };
+    TransferRequest: {
+      /**
+       * Format: uuid
+       * @description Source account UUID (DEBIT leg)
+       * @example 11111111-1111-1111-1111-111111111111
+       */
+      fromAccountId: string;
+      /**
+       * Format: uuid
+       * @description Destination account UUID (CREDIT leg)
+       * @example 22222222-2222-2222-2222-222222222222
+       */
+      toAccountId: string;
+      /**
+       * @description Positive transfer amount with up to 4 decimal places
+       * @example 75.25
+       */
+      amount: number;
+      /**
+       * @description Optional transfer description
+       * @example Invoice #4821 settlement
+       */
+      description?: string;
+      /**
+       * @description Optional external reference
+       * @example INV-4821
+       */
+      reference?: string;
+    };
+    ReverseTransactionRequest: {
+      /**
+       * @description Optional audit justification for reversing the transaction
+       * @example Duplicate merchant settlement requested by ops
+       */
+      reason?: string;
+    };
+    DepositRequest: {
+      /**
+       * Format: uuid
+       * @description Target wallet account UUID
+       * @example 11111111-1111-1111-1111-111111111111
+       */
+      accountId: string;
+      /**
+       * @description Positive monetary amount with up to 4 decimal places
+       * @example 250
+       */
+      amount: number;
+      /**
+       * @description Optional human-readable memo
+       * @example ACH funding deposit
+       */
+      description?: string;
+      /**
+       * @description Optional external correlation reference
+       * @example ACH-90421
+       */
+      reference?: string;
+    };
+    RegisterRequest: {
+      /**
+       * @description Unique customer email address
+       * @example alice@ledgerlock.dev
+       */
+      email?: string;
+      /**
+       * @description Full legal or display name
+       * @example Alice Morgan
+       */
+      fullName?: string;
+      /**
+       * @description Password (12-128 characters, not common, must not embed email local part)
+       * @example Vault-Ledger-Pass#2026
+       */
+      password?: string;
+    };
+    RegistrationResponse: {
+      status?: string;
+      message?: string;
+    };
+    RefreshTokenRequest: {
+      /**
+       * @description Opaque/JWT refresh token returned by /login or /refresh
+       * @example eyJhbGciOiJIUzI1NiJ9...
+       */
+      refreshToken?: string;
+    };
+    AuthResponse: {
+      tokenType?: string;
+      accessToken?: string;
+      /** Format: int64 */
+      expiresInSeconds?: number;
+      refreshToken?: string;
+      user?: components['schemas']['UserResponse'];
+    };
+    UserResponse: {
+      /** Format: uuid */
+      id?: string;
+      email?: string;
+      fullName?: string;
+      roles?: ('ADMIN' | 'CUSTOMER')[];
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    LoginRequest: {
+      /**
+       * @description Registered email address
+       * @example alice@ledgerlock.dev
+       */
+      email?: string;
+      /**
+       * @description Account password
+       * @example Vault-Ledger-Pass#2026
+       */
+      password?: string;
+    };
+    AccountDiscrepancy: {
+      /** Format: uuid */
+      accountId?: string;
+      accountName?: string;
+      currency?: string;
+      cachedBalance?: number;
+      computedBalance?: number;
+      latestEntryBalanceAfter?: number;
+      difference?: number;
+      reason?: string;
+    };
+    ReconciliationReportResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** @enum {string} */
+      status?: 'OK' | 'DRIFT_DETECTED';
+      /** Format: int32 */
+      accountsChecked?: number;
+      /** Format: int32 */
+      mismatchedAccounts?: number;
+      /** Format: int32 */
+      totalDiscrepancyCount?: number;
+      /** Format: int32 */
+      unbalancedTransactions?: number;
+      totalDebits?: number;
+      totalCredits?: number;
+      globalBalanced?: boolean;
+      currencyTotals?: {
+        [key: string]: number;
+      };
+      discrepancies?: components['schemas']['AccountDiscrepancy'][];
+      triggeredBy?: string;
+      requestId?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    CreateAccountRequest: {
+      /**
+       * @description Human-readable account label
+       * @example Alice USD Checking
+       */
+      name?: string;
+      /**
+       * @description Account classification (CUSTOMER callers are restricted to CUSTOMER_WALLET)
+       * @example CUSTOMER_WALLET
+       * @enum {string}
+       */
+      type: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE' | 'CUSTOMER_WALLET';
+      /**
+       * @description ISO-4217 uppercase 3-letter currency code
+       * @example USD
+       */
+      currency?: string;
+      /**
+       * @description Whether negative balance is permitted (non-CUSTOMER_WALLET admin accounts only)
+       * @example false
+       */
+      allowOverdraft?: boolean;
+      /**
+       * Format: uuid
+       * @description Optional target owner UUID (ADMIN only; ignored/rejected if different for CUSTOMER)
+       */
+      ownerId?: string;
+    };
+    AccountResponse: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      ownerId?: string;
+      name?: string;
+      /** @enum {string} */
+      type?: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE' | 'CUSTOMER_WALLET';
+      currency?: string;
+      balance?: number;
+      allowOverdraft?: boolean;
+      /** @enum {string} */
+      status?: 'ACTIVE' | 'FROZEN' | 'CLOSED';
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    Pageable: {
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      sort?: string[];
+    };
+    PageResponseReconciliationReportResponse: {
+      content?: components['schemas']['ReconciliationReportResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      last?: boolean;
+    };
+    AuditLogResponse: {
+      /** Format: int64 */
+      id?: number;
+      requestId?: string;
+      actor?: string;
+      action?: string;
+      entity?: string;
+      entityId?: string;
+      payload?: {
+        [key: string]: Record<string, never>;
+      };
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    PageResponseAuditLogResponse: {
+      content?: components['schemas']['AuditLogResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      last?: boolean;
+    };
+    PageResponseAccountResponse: {
+      content?: components['schemas']['AccountResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      last?: boolean;
+    };
+    PageResponseLedgerEntryResponse: {
+      content?: components['schemas']['LedgerEntryResponse'][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      last?: boolean;
+    };
+    BalanceResponse: {
+      /** Format: uuid */
+      accountId?: string;
+      currency?: string;
+      balance?: number;
+      mode?: string;
+      /** Format: date-time */
+      asOf?: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    withdrawal: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
-                 * @example wd-20261206-0001
-                 */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WithdrawalRequest"];
-            };
-        };
-        responses: {
-            /** @description Idempotent replay of committed withdrawal */
-            200: {
-                headers: {
-                    /** @description Always 'true' when replayed */
-                    "Idempotent-Replayed"?: unknown;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description Withdrawal posted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description IDEMPOTENCY_IN_PROGRESS */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description INSUFFICIENT_FUNDS, ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  withdrawal: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
+         * @example wd-20261206-0001
+         */
+        'Idempotency-Key': string;
+      };
+      path?: never;
+      cookie?: never;
     };
-    transfer: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
-                 * @example tr-20261206-0001
-                 */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransferRequest"];
-            };
-        };
-        responses: {
-            /** @description Idempotent replay of committed transfer */
-            200: {
-                headers: {
-                    /** @description Always 'true' when replayed */
-                    "Idempotent-Replayed"?: unknown;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description Transfer posted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description Validation, amount precision, or key format error (VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Missing or invalid JWT (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Caller does not own source account or targeted settlement account (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Account not found (ACCOUNT_NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Duplicate key still in progress (IDEMPOTENCY_IN_PROGRESS + Retry-After) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Business rule error: INSUFFICIENT_FUNDS, CURRENCY_MISMATCH, ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "type": "https://ledgerlock.dev/problems/insufficient-funds",
-                     *       "title": "Insufficient Funds",
-                     *       "status": 422,
-                     *       "detail": "Insufficient funds in account ...",
-                     *       "code": "INSUFFICIENT_FUNDS",
-                     *       "requestId": "7b2f8d4e-..."
-                     *     }
-                     */
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Per-user money-movement or IP rate limit exceeded (RATE_LIMITED) */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WithdrawalRequest'];
+      };
     };
-    reverseTransaction: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
-                 * @example rev-20261206-0001
-                 */
-                "Idempotency-Key": string;
-            };
-            path: {
-                /** @description Original POSTED transaction UUID */
-                id: string;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Idempotent replay of committed withdrawal */
+      200: {
+        headers: {
+          /** @description Always 'true' when replayed */
+          'Idempotent-Replayed'?: unknown;
+          [name: string]: unknown;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ReverseTransactionRequest"];
-            };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
         };
-        responses: {
-            /** @description Idempotent replay of reversal */
-            200: {
-                headers: {
-                    /** @description Always 'true' when replayed */
-                    "Idempotent-Replayed"?: unknown;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description Reversal transaction posted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description INVALID_PARAMETER, VALIDATION_ERROR, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Customer role rejected (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description RESOURCE_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description TRANSACTION_ALREADY_REVERSED, REVERSAL_NOT_ALLOWED, REVERSAL_BALANCE_VIOLATION, IDEMPOTENCY_IN_PROGRESS */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "type": "https://ledgerlock.dev/problems/reversal-balance-violation",
-                     *       "title": "Reversal Balance Violation",
-                     *       "status": 409,
-                     *       "detail": "Cannot reverse transaction ...",
-                     *       "code": "REVERSAL_BALANCE_VIOLATION",
-                     *       "requestId": "7b2f8d4e-..."
-                     *     }
-                     */
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description IDEMPOTENCY_KEY_REUSED */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+      };
+      /** @description Withdrawal posted */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description IDEMPOTENCY_IN_PROGRESS */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description INSUFFICIENT_FUNDS, ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description RATE_LIMITED */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
-    deposit: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
-                 * @example dep-20261206-0001
-                 */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DepositRequest"];
-            };
-        };
-        responses: {
-            /** @description Idempotent replay of committed deposit */
-            200: {
-                headers: {
-                    /** @description Always 'true' when replayed */
-                    "Idempotent-Replayed"?: unknown;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description Deposit posted */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description IDEMPOTENCY_IN_PROGRESS */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description RATE_LIMITED */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  };
+  transfer: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
+         * @example tr-20261206-0001
+         */
+        'Idempotency-Key': string;
+      };
+      path?: never;
+      cookie?: never;
     };
-    register: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description Registration request accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RegistrationResponse"];
-                };
-            };
-            /** @description Validation or weak password error (VALIDATION_ERROR, WEAK_PASSWORD) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "type": "https://ledgerlock.dev/problems/weak-password",
-                     *       "title": "Bad Request",
-                     *       "status": 400,
-                     *       "detail": "Password must be at least 12 characters long",
-                     *       "code": "WEAK_PASSWORD",
-                     *       "requestId": "7b2f8d4e-..."
-                     *     }
-                     */
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description IP rate limit exceeded (RATE_LIMITED) */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TransferRequest'];
+      };
     };
-    refresh: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Idempotent replay of committed transfer */
+      200: {
+        headers: {
+          /** @description Always 'true' when replayed */
+          'Idempotent-Replayed'?: unknown;
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshTokenRequest"];
-            };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
         };
-        responses: {
-            /** @description Token pair rotated */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthResponse"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_ERROR) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Invalid, expired, revoked, or reused refresh token — triggers family revocation (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+      };
+      /** @description Transfer posted */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
+        };
+      };
+      /** @description Validation, amount precision, or key format error (VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Missing or invalid JWT (UNAUTHORIZED) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Caller does not own source account or targeted settlement account (FORBIDDEN) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Account not found (ACCOUNT_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Duplicate key still in progress (IDEMPOTENCY_IN_PROGRESS + Retry-After) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Business rule error: INSUFFICIENT_FUNDS, CURRENCY_MISMATCH, ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "type": "https://ledgerlock.dev/problems/insufficient-funds",
+           *       "title": "Insufficient Funds",
+           *       "status": 422,
+           *       "detail": "Insufficient funds in account ...",
+           *       "code": "INSUFFICIENT_FUNDS",
+           *       "requestId": "7b2f8d4e-..."
+           *     }
+           */
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Per-user money-movement or IP rate limit exceeded (RATE_LIMITED) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Session family revoked */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation failed (VALIDATION_ERROR) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Invalid refresh token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  };
+  reverseTransaction: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
+         * @example rev-20261206-0001
+         */
+        'Idempotency-Key': string;
+      };
+      path: {
+        /** @description Original POSTED transaction UUID */
+        id: string;
+      };
+      cookie?: never;
     };
-    login: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Authenticated */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuthResponse"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_ERROR) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Invalid credentials or temporarily locked account (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "type": "https://ledgerlock.dev/problems/unauthorized",
-                     *       "title": "Unauthorized",
-                     *       "status": 401,
-                     *       "detail": "Invalid email or password",
-                     *       "code": "UNAUTHORIZED",
-                     *       "requestId": "7b2f8d4e-..."
-                     *     }
-                     */
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Login rate limit exceeded by IP or email (RATE_LIMITED) */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ReverseTransactionRequest'];
+      };
     };
-    runReconciliation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Idempotent replay of reversal */
+      200: {
+        headers: {
+          /** @description Always 'true' when replayed */
+          'Idempotent-Replayed'?: unknown;
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Reconciliation report persisted and returned */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ReconciliationReportResponse"];
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description Non-admin caller rejected (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
         };
+      };
+      /** @description Reversal transaction posted */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
+        };
+      };
+      /** @description INVALID_PARAMETER, VALIDATION_ERROR, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Customer role rejected (FORBIDDEN) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description RESOURCE_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description TRANSACTION_ALREADY_REVERSED, REVERSAL_NOT_ALLOWED, REVERSAL_BALANCE_VIOLATION, IDEMPOTENCY_IN_PROGRESS */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "type": "https://ledgerlock.dev/problems/reversal-balance-violation",
+           *       "title": "Reversal Balance Violation",
+           *       "status": 409,
+           *       "detail": "Cannot reverse transaction ...",
+           *       "code": "REVERSAL_BALANCE_VIOLATION",
+           *       "requestId": "7b2f8d4e-..."
+           *     }
+           */
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description IDEMPOTENCY_KEY_REUSED */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
-    listAccounts: {
-        parameters: {
-            query: {
-                pageable: components["schemas"]["Pageable"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated account list */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseAccountResponse"];
-                };
-            };
-            /** @description INVALID_REQUEST (disallowed sort field) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  };
+  deposit: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Caller-scoped idempotency key matching ^[A-Za-z0-9_-]{3,64}$
+         * @example dep-20261206-0001
+         */
+        'Idempotency-Key': string;
+      };
+      path?: never;
+      cookie?: never;
     };
-    createAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description Account created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AccountResponse"];
-                };
-            };
-            /** @description VALIDATION_ERROR, INVALID_CURRENCY */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN (non-wallet type or creating for another user) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DepositRequest'];
+      };
     };
-    getTransaction: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Idempotent replay of committed deposit */
+      200: {
+        headers: {
+          /** @description Always 'true' when replayed */
+          'Idempotent-Replayed'?: unknown;
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Transaction found */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TransactionResponse"];
-                };
-            };
-            /** @description INVALID_PARAMETER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description RESOURCE_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
         };
+      };
+      /** @description Deposit posted */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR, INVALID_AMOUNT, INVALID_IDEMPOTENCY_KEY, MISSING_HEADER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description IDEMPOTENCY_IN_PROGRESS */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_ACTIVE, IDEMPOTENCY_KEY_REUSED */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description RATE_LIMITED */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
-    listReports: {
-        parameters: {
-            query: {
-                pageable: components["schemas"]["Pageable"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated reports returned */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseReconciliationReportResponse"];
-                };
-            };
-            /** @description INVALID_REQUEST (disallowed sort field) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  };
+  register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getLatestReport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Latest report returned */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ReconciliationReportResponse"];
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description No reports generated yet (RESOURCE_NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest'];
+      };
     };
-    queryAuditLog: {
-        parameters: {
-            query: {
-                entity?: string;
-                entityId?: string;
-                requestId?: string;
-                pageable: components["schemas"]["Pageable"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Registration request accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated audit events returned */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseAuditLogResponse"];
-                };
-            };
-            /** @description INVALID_REQUEST (disallowed sort field) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+        content: {
+          '*/*': components['schemas']['RegistrationResponse'];
         };
+      };
+      /** @description Validation or weak password error (VALIDATION_ERROR, WEAK_PASSWORD) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "type": "https://ledgerlock.dev/problems/weak-password",
+           *       "title": "Bad Request",
+           *       "status": 400,
+           *       "detail": "Password must be at least 12 characters long",
+           *       "code": "WEAK_PASSWORD",
+           *       "requestId": "7b2f8d4e-..."
+           *     }
+           */
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description IP rate limit exceeded (RATE_LIMITED) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
-    getAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Account found */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AccountResponse"];
-                };
-            };
-            /** @description INVALID_PARAMETER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+  };
+  refresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getAccountEntries: {
-        parameters: {
-            query: {
-                pageable: components["schemas"]["Pageable"];
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated statement entries */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseLedgerEntryResponse"];
-                };
-            };
-            /** @description INVALID_PARAMETER, INVALID_REQUEST */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefreshTokenRequest'];
+      };
     };
-    getAccountBalance: {
-        parameters: {
-            query?: {
-                /**
-                 * @description Balance source: 'cached' (default) or 'computed' from sum(CREDIT)-sum(DEBIT)
-                 * @example cached
-                 */
-                mode?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Token pair rotated */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Balance resolved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["BalanceResponse"];
-                };
-            };
-            /** @description INVALID_REQUEST (unsupported mode) or INVALID_PARAMETER */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description UNAUTHORIZED */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description FORBIDDEN */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description ACCOUNT_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
+        content: {
+          '*/*': components['schemas']['AuthResponse'];
         };
+      };
+      /** @description Validation failed (VALIDATION_ERROR) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Invalid, expired, revoked, or reused refresh token — triggers family revocation (UNAUTHORIZED) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
     };
+  };
+  logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefreshTokenRequest'];
+      };
+    };
+    responses: {
+      /** @description Session family revoked */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation failed (VALIDATION_ERROR) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Invalid refresh token (UNAUTHORIZED) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  login: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      /** @description Authenticated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AuthResponse'];
+        };
+      };
+      /** @description Validation failed (VALIDATION_ERROR) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Invalid credentials or temporarily locked account (UNAUTHORIZED) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "type": "https://ledgerlock.dev/problems/unauthorized",
+           *       "title": "Unauthorized",
+           *       "status": 401,
+           *       "detail": "Invalid email or password",
+           *       "code": "UNAUTHORIZED",
+           *       "requestId": "7b2f8d4e-..."
+           *     }
+           */
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Login rate limit exceeded by IP or email (RATE_LIMITED) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  runReconciliation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Reconciliation report persisted and returned */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ReconciliationReportResponse'];
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description Non-admin caller rejected (FORBIDDEN) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  listAccounts: {
+    parameters: {
+      query: {
+        pageable: components['schemas']['Pageable'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated account list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageResponseAccountResponse'];
+        };
+      };
+      /** @description INVALID_REQUEST (disallowed sort field) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  createAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAccountRequest'];
+      };
+    };
+    responses: {
+      /** @description Account created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AccountResponse'];
+        };
+      };
+      /** @description VALIDATION_ERROR, INVALID_CURRENCY */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN (non-wallet type or creating for another user) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  getTransaction: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Transaction found */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['TransactionResponse'];
+        };
+      };
+      /** @description INVALID_PARAMETER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description RESOURCE_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  listReports: {
+    parameters: {
+      query: {
+        pageable: components['schemas']['Pageable'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated reports returned */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageResponseReconciliationReportResponse'];
+        };
+      };
+      /** @description INVALID_REQUEST (disallowed sort field) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  getLatestReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Latest report returned */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ReconciliationReportResponse'];
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description No reports generated yet (RESOURCE_NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  queryAuditLog: {
+    parameters: {
+      query: {
+        entity?: string;
+        entityId?: string;
+        requestId?: string;
+        pageable: components['schemas']['Pageable'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated audit events returned */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageResponseAuditLogResponse'];
+        };
+      };
+      /** @description INVALID_REQUEST (disallowed sort field) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  getAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Account found */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AccountResponse'];
+        };
+      };
+      /** @description INVALID_PARAMETER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  getAccountEntries: {
+    parameters: {
+      query: {
+        pageable: components['schemas']['Pageable'];
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated statement entries */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageResponseLedgerEntryResponse'];
+        };
+      };
+      /** @description INVALID_PARAMETER, INVALID_REQUEST */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
+  getAccountBalance: {
+    parameters: {
+      query?: {
+        /**
+         * @description Balance source: 'cached' (default) or 'computed' from sum(CREDIT)-sum(DEBIT)
+         * @example cached
+         */
+        mode?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Balance resolved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BalanceResponse'];
+        };
+      };
+      /** @description INVALID_REQUEST (unsupported mode) or INVALID_PARAMETER */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description FORBIDDEN */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+      /** @description ACCOUNT_NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': unknown;
+        };
+      };
+    };
+  };
 }

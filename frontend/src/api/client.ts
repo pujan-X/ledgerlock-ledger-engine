@@ -8,12 +8,24 @@ export type RegistrationResponse = components['schemas']['RegistrationResponse']
 export type LoginRequest = components['schemas']['LoginRequest'];
 export type AuthResponse = components['schemas']['AuthResponse'];
 export type UserResponse = components['schemas']['UserResponse'];
-export type CreateAccountRequest = components['schemas']['CreateAccountRequest'];
+export type CreateAccountRequest = Omit<
+  components['schemas']['CreateAccountRequest'],
+  'name' | 'currency'
+> & {
+  name: string;
+  currency: string;
+};
 export type AccountResponse = components['schemas']['AccountResponse'];
 export type BalanceResponse = components['schemas']['BalanceResponse'];
-export type DepositRequest = components['schemas']['DepositRequest'];
-export type WithdrawalRequest = components['schemas']['WithdrawalRequest'];
-export type TransferRequest = components['schemas']['TransferRequest'];
+export type DepositRequest = Omit<components['schemas']['DepositRequest'], 'amount'> & {
+  amount: string;
+};
+export type WithdrawalRequest = Omit<components['schemas']['WithdrawalRequest'], 'amount'> & {
+  amount: string;
+};
+export type TransferRequest = Omit<components['schemas']['TransferRequest'], 'amount'> & {
+  amount: string;
+};
 export type ReverseTransactionRequest = components['schemas']['ReverseTransactionRequest'];
 export type TransactionResponse = components['schemas']['TransactionResponse'];
 export type LedgerEntryResponse = components['schemas']['LedgerEntryResponse'];
@@ -101,15 +113,17 @@ function buildQueryString(params: Record<string, string | number | string[] | un
   return encoded ? `?${encoded}` : '';
 }
 
-async function parseJsonSafe(response: Response): Promise<unknown> {
+async function parseResponseBody(
+  response: Response,
+): Promise<{ json: unknown; text: string | undefined }> {
   const text = await response.text();
   if (!text) {
-    return null;
+    return { json: null, text: undefined };
   }
   try {
-    return JSON.parse(text) as unknown;
+    return { json: JSON.parse(text) as unknown, text };
   } catch {
-    return null;
+    return { json: null, text };
   }
 }
 
@@ -158,9 +172,11 @@ export function createApiClient(config: ApiClientConfig = {}) {
   }
 
   function storeSession(auth: AuthResponse): void {
-    accessToken = auth.accessToken;
+    accessToken = auth.accessToken ?? null;
     // Refresh token stored in sessionStorage only (documented trade-off: backend returns it in JSON body).
-    storage.setItem(REFRESH_TOKEN_STORAGE_KEY, auth.refreshToken);
+    if (auth.refreshToken) {
+      storage.setItem(REFRESH_TOKEN_STORAGE_KEY, auth.refreshToken);
+    }
   }
 
   function hasRefreshToken(): boolean {
@@ -261,18 +277,22 @@ export function createApiClient(config: ApiClientConfig = {}) {
           true,
         );
 
-        const body = await parseJsonSafe(response);
+        const parsed = await parseResponseBody(response);
         if (!response.ok) {
           clearTokens();
           notifySessionExpired();
           throw buildApiErrorFromPayload(
             response.status,
-            body,
+            parsed.json,
             parseRetryAfterSeconds(response.headers.get('Retry-After')),
+            {
+              isPublicEndpoint: true,
+              fallbackDetail: parsed.text,
+            },
           );
         }
 
-        const auth = body as AuthResponse;
+        const auth = parsed.json as AuthResponse;
         storeSession(auth);
         return auth;
       } finally {
@@ -355,7 +375,7 @@ export function createApiClient(config: ApiClientConfig = {}) {
         };
       }
 
-      const payload = await parseJsonSafe(response);
+      const parsed = await parseResponseBody(response);
 
       if (
         response.status === 409 &&
@@ -364,7 +384,7 @@ export function createApiClient(config: ApiClientConfig = {}) {
       ) {
         const errorObj = buildApiErrorFromPayload(
           response.status,
-          payload,
+          parsed.json,
           parseRetryAfterSeconds(response.headers.get('Retry-After')),
         );
         if (
@@ -385,13 +405,17 @@ export function createApiClient(config: ApiClientConfig = {}) {
         }
         throw buildApiErrorFromPayload(
           response.status,
-          payload,
+          parsed.json,
           parseRetryAfterSeconds(response.headers.get('Retry-After')),
+          {
+            isPublicEndpoint: !requiresAuth,
+            fallbackDetail: parsed.text,
+          },
         );
       }
 
       return {
-        data: payload,
+        data: parsed.json,
         headers: response.headers,
         status: response.status,
       };

@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 
-export type BadgeTone = 'neutral' | 'emerald' | 'amber' | 'rose' | 'teal';
+export type BadgeTone = 'neutral' | 'balanced' | 'amber' | 'rose';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral:
-    'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300',
-  emerald: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
-  teal: 'border-teal-500/30 bg-teal-500/15 text-teal-800 dark:text-teal-300',
-  amber: 'border-amber-500/30 bg-amber-500/15 text-amber-800 dark:text-amber-300',
-  rose: 'border-rose-500/30 bg-rose-500/15 text-rose-800 dark:text-rose-300',
+    'border-paper-border bg-paper-subtle text-paper-ink dark:border-charcoal-border dark:bg-charcoal-elevated dark:text-charcoal-ink',
+  balanced:
+    'border-green-800/25 bg-ledger-soft text-ledger dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+  amber:
+    'border-amber-700/25 bg-amber-50 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200',
+  rose: 'border-red-700/25 bg-red-50 text-red-900 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200',
 };
 
 export function Badge({
@@ -22,7 +23,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>
