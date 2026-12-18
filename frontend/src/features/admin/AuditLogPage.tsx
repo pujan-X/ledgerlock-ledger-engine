@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
@@ -71,16 +71,16 @@ export function AuditLogPage() {
   const queryError = auditQuery.error instanceof LedgerApiError ? auditQuery.error : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-paper-border pb-4 dark:border-charcoal-border">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-paper-border pb-5 dark:border-night-border">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
             Admin · Append-only trail
           </p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-paper-ink dark:text-charcoal-ink">
+          <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl dark:text-night-ink">
             Audit Log
           </h1>
-          <p className="mt-1 text-sm text-paper-muted dark:text-charcoal-muted">
+          <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
             Immutable audit events for logins, lockouts, wallets, transfers, reversals, and
             reconciliation runs.
           </p>
@@ -88,7 +88,7 @@ export function AuditLogPage() {
 
         <Link
           to="/app/admin"
-          className="inline-flex min-h-[44px] items-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-paper-border bg-paper-card px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-subtle dark:border-night-border dark:bg-night-surface dark:text-night-ink dark:hover:bg-night-elevated"
         >
           Back to Integrity Check
         </Link>
@@ -154,9 +154,9 @@ export function AuditLogPage() {
 
       {/* Results table */}
       <Card className="overflow-hidden p-0 sm:p-0">
-        <div className="flex items-center justify-between border-b border-paper-border px-5 py-3 dark:border-charcoal-border">
-          <h2 className="text-sm font-semibold text-paper-ink dark:text-charcoal-ink">Events</h2>
-          <span className="font-mono text-xs text-paper-muted tabular-figures dark:text-charcoal-muted">
+        <div className="flex items-center justify-between border-b border-paper-border px-5 py-3.5 dark:border-night-border">
+          <h2 className="text-sm font-semibold text-ink dark:text-night-ink">Events</h2>
+          <span className="font-mono text-xs text-ink-muted tabular-figures dark:text-night-muted">
             {totalElements} matching {totalElements === 1 ? 'record' : 'records'}
           </span>
         </div>
@@ -185,21 +185,21 @@ export function AuditLogPage() {
               variant="secondary"
               size="sm"
               onClick={() => void auditQuery.refetch()}
-              leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
             >
               Retry
             </Button>
           </div>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-paper-muted dark:text-charcoal-muted">
+          <p className="p-6 text-sm text-ink-muted dark:text-night-muted">
             No audit records match the selected filters.
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-paper-border font-medium uppercase tracking-wider text-paper-muted dark:border-charcoal-border dark:text-charcoal-muted">
+                  <tr className="border-b border-paper-border bg-paper text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:border-night-border dark:bg-night dark:text-night-muted">
                     <th className="px-4 py-2.5">Date</th>
                     <th className="px-4 py-2.5">Action</th>
                     <th className="px-4 py-2.5">Entity</th>
@@ -209,34 +209,34 @@ export function AuditLogPage() {
                     <th className="px-4 py-2.5">Payload</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-paper-hairline dark:divide-charcoal-border">
+                <tbody className="divide-y divide-paper-hairline dark:divide-night-border">
                   {rows.map((row) => (
                     <tr key={row.id ?? `${row.action ?? ''}-${row.createdAt ?? ''}`}>
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-ink-muted tabular-figures dark:text-night-muted">
                         {formatTimestamp(row.createdAt)}
                       </td>
                       <td className="px-4 py-2.5">
                         <Badge tone="neutral">{row.action ?? '—'}</Badge>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-paper-ink dark:text-charcoal-ink">
+                      <td className="px-4 py-2.5 font-mono text-ink dark:text-night-ink">
                         {row.entity ?? '—'}
                       </td>
-                      <td className="max-w-[160px] truncate px-4 py-2.5 font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+                      <td className="max-w-[160px] truncate px-4 py-2.5 font-mono text-ink-muted tabular-figures dark:text-night-muted">
                         {row.entityId ?? '—'}
                       </td>
-                      <td className="max-w-[160px] truncate px-4 py-2.5 font-mono text-paper-ink dark:text-charcoal-ink">
+                      <td className="max-w-[160px] truncate px-4 py-2.5 font-mono text-ink dark:text-night-ink">
                         {row.actor ?? '—'}
                       </td>
-                      <td className="max-w-[150px] truncate px-4 py-2.5 font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+                      <td className="max-w-[150px] truncate px-4 py-2.5 font-mono text-ink-muted tabular-figures dark:text-night-muted">
                         {row.requestId ?? '—'}
                       </td>
                       <td className="px-4 py-2.5">
                         {row.payload && Object.keys(row.payload).length > 0 ? (
                           <details>
-                            <summary className="cursor-pointer font-medium text-ledger dark:text-emerald-400">
+                            <summary className="cursor-pointer font-medium text-brass-ink dark:text-brass-dark">
                               View data
                             </summary>
-                            <pre className="mt-1.5 max-w-xs overflow-x-auto rounded-md border border-paper-hairline bg-paper p-2 font-mono text-[11px] text-paper-ink dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink">
+                            <pre className="mt-1.5 max-w-xs overflow-x-auto rounded-lg border border-paper-hairline bg-paper p-2 font-mono text-[11px] text-ink dark:border-night-border dark:bg-night dark:text-night-ink">
                               {JSON.stringify(row.payload, null, 2)}
                             </pre>
                           </details>
@@ -250,8 +250,47 @@ export function AuditLogPage() {
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-border px-5 py-3 text-xs dark:border-charcoal-border">
-              <span className="font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+            {/* Stacked row cards below 640px */}
+            <div className="divide-y divide-paper-hairline sm:hidden dark:divide-night-border">
+              {rows.map((row) => (
+                <div
+                  key={row.id ?? `${row.action ?? ''}-${row.createdAt ?? ''}`}
+                  className="px-4 py-3 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono font-semibold text-ink dark:text-night-ink">
+                        {row.action ?? '—'}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-ink-muted tabular-figures dark:text-night-muted">
+                        {formatTimestamp(row.createdAt)}
+                      </p>
+                    </div>
+                    <Badge tone="neutral">{row.entity ?? '—'}</Badge>
+                  </div>
+
+                  <details className="mt-2">
+                    <summary className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 font-medium text-brass-ink dark:text-brass-dark">
+                      <span>Details</span>
+                      <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    </summary>
+                    <div className="mt-2 space-y-1 rounded-lg border border-paper-hairline bg-paper p-2.5 font-mono text-[11px] dark:border-night-border dark:bg-night">
+                      <p className="break-all">Entity ID: {row.entityId ?? '—'}</p>
+                      <p className="break-all">Actor: {row.actor ?? '—'}</p>
+                      <p className="break-all">Request ID: {row.requestId ?? '—'}</p>
+                      {row.payload && Object.keys(row.payload).length > 0 && (
+                        <pre className="mt-1.5 overflow-x-auto rounded border border-paper-hairline bg-paper-card p-2 text-[10px] dark:border-night-border dark:bg-night-surface">
+                          {JSON.stringify(row.payload, null, 2)}
+                        </pre>
+                      )}
+                    </div>
+                  </details>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper-border px-5 py-3 text-xs dark:border-night-border">
+              <span className="font-mono text-ink-muted tabular-figures dark:text-night-muted">
                 Page {page + 1} of {Math.max(totalPages, 1)}
               </span>
               <div className="flex items-center gap-2">
@@ -262,7 +301,9 @@ export function AuditLogPage() {
                   onClick={() => {
                     setPage((p) => Math.max(0, p - 1));
                   }}
-                  leftIcon={<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />}
+                  leftIcon={
+                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  }
                 >
                   Previous
                 </Button>
@@ -275,7 +316,7 @@ export function AuditLogPage() {
                   }}
                 >
                   <span>Next</span>
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </div>
             </div>

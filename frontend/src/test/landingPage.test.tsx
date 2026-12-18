@@ -10,7 +10,7 @@ import { LandingPage } from '../features/landing/LandingPage';
 import { ThemeProvider } from '../lib/theme';
 
 describe('Landing page & global shell', () => {
-  it('renders plain-English hero, double-entry visual, 3 steps, benefit cards, and feedback modal', async () => {
+  it('renders plain-English hero, realistic Example T-account & statement, 3 steps, correctness guarantees, and feedback modal', async () => {
     const user = userEvent.setup();
     const queryClient = new QueryClient();
 
@@ -38,8 +38,8 @@ describe('Landing page & global shell', () => {
         name: /Every rupee is recorded twice, so the books always balance\./i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Two-column T-account ledger/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Two-column T-account ledger/i })).toBeInTheDocument();
+    expect(screen.getByText(/Example · Double-Entry T-Account/i)).toBeInTheDocument();
+    expect(screen.getByText(/Example · Mock Statement \(Wallet A\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Balanced: 500\.00 = 500\.00/i)).toBeInTheDocument();
     expect(screen.getByText('Never lose a cent')).toBeInTheDocument();
     expect(screen.getByText('Safe to retry')).toBeInTheDocument();

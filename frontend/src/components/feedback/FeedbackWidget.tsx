@@ -15,10 +15,14 @@ export function FeedbackWidget() {
           setOpen(true);
         }}
         aria-label="Open feedback"
-        className="fixed bottom-20 right-0 z-40 flex min-h-[44px] items-center gap-1.5 rounded-l-md border border-r-0 border-paper-border bg-white px-2.5 py-2 text-xs font-medium text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-paper-ink sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+        className="fixed bottom-[4.75rem] right-3 z-30 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3 py-2 text-xs font-medium text-ink shadow-popover transition-colors duration-150 hover:bg-paper-subtle lg:bottom-5 lg:right-5 dark:border-night-border dark:bg-night-surface dark:text-night-ink dark:hover:bg-night-elevated"
       >
-        <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="hidden sm:inline">Feedback</span>
+        <MessageSquare
+          className="h-3.5 w-3.5 text-brass-ink dark:text-brass-dark"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <span>Feedback</span>
       </button>
 
       <Modal
@@ -31,7 +35,7 @@ export function FeedbackWidget() {
       >
         {env.feedbackUrl ? (
           <div className="space-y-4">
-            <p className="text-sm text-paper-muted dark:text-charcoal-muted">
+            <p className="text-sm text-ink-muted dark:text-night-muted">
               Open the feedback form in a new tab to report an issue or share comments.
             </p>
             <div className="flex flex-wrap items-center justify-end gap-2.5">
@@ -47,16 +51,16 @@ export function FeedbackWidget() {
                 href={env.feedbackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-ledger px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-ink-hover dark:bg-night-ink dark:text-ink dark:hover:bg-white"
               >
                 <span>Open feedback form</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               </a>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="rounded-md border border-paper-border bg-paper px-3.5 py-3 text-sm text-paper-muted dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-muted">
+            <p className="rounded-lg border border-paper-border bg-paper px-3.5 py-3 text-sm text-ink-muted dark:border-night-border dark:bg-night dark:text-night-muted">
               Feedback form coming soon.
             </p>
             <div className="flex justify-end">

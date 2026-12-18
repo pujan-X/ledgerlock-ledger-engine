@@ -23,7 +23,7 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
     {
       id: 'transfer',
       done: state.transferred,
-      label: '2. Send money (confirm double-entry transfer)',
+      label: '2. Send money (confirm T-account)',
       to: '/app/transfer',
     },
     {
@@ -35,7 +35,7 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
     {
       id: 'retry',
       done: state.retriedDemo,
-      label: '4. Try the "Retry demo" button on a transfer receipt',
+      label: '4. Try "Retry demo" on a receipt',
       to: '/app/transfer',
     },
   ];
@@ -46,10 +46,10 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
     <Card aria-label="Quick tour checklist">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-brass-ink dark:text-brass-dark">
             Quick tour · {completedCount}/{steps.length} complete
           </p>
-          <h2 className="mt-1 text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
+          <h2 className="mt-1 font-serif text-base font-semibold text-ink dark:text-night-ink">
             Four things to try with fake money
           </h2>
         </div>
@@ -57,9 +57,9 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss quick tour"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-ink dark:text-night-muted dark:hover:bg-night-elevated dark:hover:text-night-ink"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
 
@@ -68,16 +68,20 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
           <li key={step.id}>
             <Link
               to={step.to}
-              className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-3 py-2 text-xs transition-colors ${
+              className={`flex min-h-[44px] items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition-colors duration-150 ${
                 step.done
-                  ? 'border-green-800/25 bg-ledger-soft text-ledger dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-300'
-                  : 'border-paper-border bg-paper text-paper-ink hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink dark:hover:bg-charcoal-elevated'
+                  ? 'border-green-800/25 bg-balanced-soft text-balanced dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-300'
+                  : 'border-paper-border bg-paper text-ink hover:bg-paper-subtle dark:border-night-border dark:bg-night dark:text-night-ink dark:hover:bg-night-elevated'
               }`}
             >
               {step.done ? (
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Circle className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                <Circle
+                  className="h-3.5 w-3.5 shrink-0 opacity-60"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               )}
               <span className={step.done ? 'font-medium' : ''}>{step.label}</span>
             </Link>

@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Info, RefreshCw } from 'lucide-react';
+import { Clock, Info, KeyRound, RefreshCw, Tag } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { apiClient, type AccountResponse, type LedgerEntryResponse } from '../../api/client';
 import { LedgerApiError } from '../../api/errors';
+import { TAccountMotif, type TAccountLeg } from '../../components/ledger/TAccountMotif';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';
 import { Badge, type BadgeTone } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -20,7 +21,7 @@ import { useAccountsQuery } from '../accounts/useAccountsQuery';
 
 function statusTone(status?: string): BadgeTone {
   if (status === 'POSTED') return 'balanced';
-  if (status === 'REVERSED') return 'amber';
+  if (status === 'REVERSED') return 'brass';
   if (status === 'FAILED') return 'rose';
   return 'neutral';
 }
@@ -94,26 +95,47 @@ export function TransactionDetailPage() {
   const formatMoney = (val: string | number | undefined) =>
     resolvedCurrency ? formatCurrencyDisplay(val, resolvedCurrency) : formatPlainDecimal(val);
 
+  const debitLegs: TAccountLeg[] = debits.map((entry) => {
+    const target = resolveAccountDisplay(entry, tx?.type, accountMap);
+    return {
+      accountLabel: `Money out of ${target.label}`,
+      sublabel: entry.accountId ? `Account ID: ${entry.accountId}` : undefined,
+      meta: !target.isVault ? `Balance after: ${formatMoney(entry.balanceAfter)}` : undefined,
+      amountFormatted: formatMoney(entry.amount),
+    };
+  });
+
+  const creditLegs: TAccountLeg[] = credits.map((entry) => {
+    const target = resolveAccountDisplay(entry, tx?.type, accountMap);
+    return {
+      accountLabel: `Money into ${target.label}`,
+      sublabel: entry.accountId ? `Account ID: ${entry.accountId}` : undefined,
+      meta: !target.isVault ? `Balance after: ${formatMoney(entry.balanceAfter)}` : undefined,
+      amountFormatted: formatMoney(entry.amount),
+    };
+  });
+
   const txError = txQuery.error instanceof LedgerApiError ? txQuery.error : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-paper-border pb-4 dark:border-charcoal-border">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-paper-border pb-5 dark:border-night-border">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
             Double-entry receipt
           </p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-paper-ink dark:text-charcoal-ink">
+          <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl dark:text-night-ink">
             Transaction detail
           </h1>
-          <p className="mt-1 text-sm text-paper-muted dark:text-charcoal-muted">
-            Every transaction records balanced debit and credit legs inside an append-only ledger.
+          <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
+            Two equal and opposite ledger entries posted inside one locked database transaction.
           </p>
         </div>
 
         <Link
           to="/app/statements"
-          className="inline-flex min-h-[44px] items-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-paper-border bg-paper-card px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-subtle dark:border-night-border dark:bg-night-surface dark:text-night-ink dark:hover:bg-night-elevated"
         >
           Back to statements
         </Link>
@@ -122,11 +144,8 @@ export function TransactionDetailPage() {
       {txQuery.isLoading ? (
         <Card className="space-y-4">
           <Skeleton className="h-8 w-64" />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-36" />
-            <Skeleton className="h-36" />
-          </div>
-          <Skeleton className="h-28" />
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-24 w-full" />
         </Card>
       ) : txQuery.isError || !tx ? (
         <Card className="space-y-4">
@@ -142,12 +161,12 @@ export function TransactionDetailPage() {
               })
             }
           />
-          <div className="flex gap-2">
+          <div>
             <Button
               variant="secondary"
               size="sm"
               onClick={() => void txQuery.refetch()}
-              leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
             >
               Retry
             </Button>
@@ -155,160 +174,120 @@ export function TransactionDetailPage() {
         </Card>
       ) : (
         <>
-          {/* Summary header & Balanced badge */}
-          <Card className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper-hairline pb-4 dark:border-charcoal-border">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">{tx.type ?? 'TRANSACTION'}</Badge>
-                <Badge tone={statusTone(tx.status)}>{tx.status ?? 'POSTED'}</Badge>
-                <span className="font-mono text-xs text-paper-muted tabular-figures dark:text-charcoal-muted">
-                  {formatTimestamp(tx.createdAt)}
-                </span>
-              </div>
+          {/* Status bar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">{tx.type ?? 'TRANSACTION'}</Badge>
+            <Badge tone={statusTone(tx.status)}>{tx.status ?? 'POSTED'}</Badge>
+            <span className="font-mono text-xs text-ink-muted tabular-figures dark:text-night-muted">
+              {formatTimestamp(tx.createdAt)}
+            </span>
+          </div>
 
-              {isBalanced && (
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-green-800/25 bg-ledger-soft px-3 py-1 font-mono text-xs font-medium text-ledger tabular-figures dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    Balanced: {formatPlainDecimal(debitTotalStr)} ={' '}
-                    {formatPlainDecimal(creditTotalStr)}
-                  </span>
-                </div>
-              )}
+          {(tx.type === 'DEPOSIT' || tx.type === 'WITHDRAWAL') && (
+            <div className="flex items-start gap-2 rounded-lg border border-paper-border bg-paper-card px-4 py-3 text-xs text-ink-muted shadow-ledger dark:border-night-border dark:bg-night-surface dark:text-night-muted">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>
+                The opposing side of every {tx.type.toLowerCase()} is the{' '}
+                <strong className="text-ink dark:text-night-ink">Demo bank vault</strong> (system
+                settlement account), so total balances across the entire ledger always net to zero.
+              </span>
+            </div>
+          )}
+
+          {/* HERO: Double-Entry T-Account */}
+          <TAccountMotif
+            title={`${tx.type ?? 'TRANSACTION'} · T-Account Ledger Proof`}
+            badgeText={resolvedCurrency ? `${resolvedCurrency} Ledger` : undefined}
+            debits={debitLegs}
+            credits={creditLegs}
+            totalDebitFormatted={formatPlainDecimal(debitTotalStr)}
+            totalCreditFormatted={formatPlainDecimal(creditTotalStr)}
+            balanced={isBalanced}
+            balancedSealText={`Balanced: ${formatPlainDecimal(debitTotalStr)} = ${formatPlainDecimal(creditTotalStr)}`}
+            size="hero"
+          />
+
+          {/* Metadata timeline strip */}
+          <Card aria-label="Transaction metadata">
+            <div className="mb-4 flex items-center gap-1.5">
+              <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
+                Audit &amp; Idempotency Trail
+              </h2>
+              <Tooltip
+                label="Audit trail"
+                explanation="Every transaction persists its caller-scoped Idempotency-Key, HTTP X-Request-ID correlation token, and commit timestamp."
+              />
             </div>
 
-            {(tx.type === 'DEPOSIT' || tx.type === 'WITHDRAWAL') && (
-              <div className="flex items-start gap-2 rounded-md border border-paper-border bg-paper px-3.5 py-2.5 text-xs text-paper-muted dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-muted">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  The opposing side of every {tx.type.toLowerCase()} is the{' '}
-                  <strong className="text-paper-ink dark:text-charcoal-ink">Demo bank vault</strong>{' '}
-                  (system settlement account), so total balances across the entire ledger always net
-                  to zero.
-                </span>
-              </div>
-            )}
-
-            {/* Side-by-side double-entry legs */}
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-3 rounded-md border border-paper-border bg-paper p-4 dark:border-charcoal-border dark:bg-charcoal">
-                <div className="flex items-center justify-between border-b border-paper-hairline pb-2 dark:border-charcoal-border">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-paper-ink dark:text-charcoal-ink">
-                    Money out (Debit)
-                  </span>
-                  <span className="font-mono text-xs font-medium text-red-700 tabular-figures dark:text-red-400">
-                    -{formatMoney(debitTotalStr)}
-                  </span>
-                </div>
-                {debits.map((entry) => {
-                  const target = resolveAccountDisplay(entry, tx.type, accountMap);
-                  return (
-                    <div key={entry.id ?? entry.accountId} className="space-y-1.5 text-xs">
-                      <p className="font-medium text-paper-ink dark:text-charcoal-ink">
-                        Money out of {target.label}
-                      </p>
-                      <p className="font-mono text-base font-semibold text-red-700 tabular-figures dark:text-red-400">
-                        -{formatMoney(entry.amount)}
-                      </p>
-                      <p className="break-all font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
-                        Account ID: {entry.accountId}
-                      </p>
-                      {!target.isVault && (
-                        <p className="font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
-                          Balance after: {formatMoney(entry.balanceAfter)}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-3 rounded-md border border-paper-border bg-paper p-4 dark:border-charcoal-border dark:bg-charcoal">
-                <div className="flex items-center justify-between border-b border-paper-hairline pb-2 dark:border-charcoal-border">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-paper-ink dark:text-charcoal-ink">
-                    Money in (Credit)
-                  </span>
-                  <span className="font-mono text-xs font-medium text-ledger tabular-figures dark:text-emerald-400">
-                    +{formatMoney(creditTotalStr)}
-                  </span>
-                </div>
-                {credits.map((entry) => {
-                  const target = resolveAccountDisplay(entry, tx.type, accountMap);
-                  return (
-                    <div key={entry.id ?? entry.accountId} className="space-y-1.5 text-xs">
-                      <p className="font-medium text-paper-ink dark:text-charcoal-ink">
-                        Money into {target.label}
-                      </p>
-                      <p className="font-mono text-base font-semibold text-ledger tabular-figures dark:text-emerald-400">
-                        +{formatMoney(entry.amount)}
-                      </p>
-                      <p className="break-all font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
-                        Account ID: {entry.accountId}
-                      </p>
-                      {!target.isVault && (
-                        <p className="font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
-                          Balance after: {formatMoney(entry.balanceAfter)}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Transaction metadata */}
-            <dl className="grid gap-3 rounded-md border border-paper-hairline bg-paper p-4 text-xs sm:grid-cols-2 dark:border-charcoal-border dark:bg-charcoal">
+            <dl className="grid gap-4 border-l-2 border-paper-border pl-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-night-border">
               <div>
-                <dt className="text-paper-muted dark:text-charcoal-muted">Transaction ID</dt>
-                <dd className="mt-0.5 break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
+                <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                  <Tag className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Transaction ID</span>
+                </dt>
+                <dd className="mt-1 break-all font-mono text-xs text-ink tabular-figures dark:text-night-ink">
                   {tx.id}
                 </dd>
               </div>
+
               <div>
-                <dt className="flex items-center gap-1 text-paper-muted dark:text-charcoal-muted">
+                <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                  <KeyRound className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                   <span>Idempotency-Key</span>
-                  <Tooltip
-                    label="Idempotency-Key"
-                    explanation="Unique safety key supplied with this request so retries return this exact transaction instead of creating duplicates."
-                  />
                 </dt>
-                <dd className="mt-0.5 break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
+                <dd className="mt-1 break-all font-mono text-xs text-ink tabular-figures dark:text-night-ink">
                   {tx.idempotencyKey ?? '—'}
                 </dd>
               </div>
+
               <div>
-                <dt className="text-paper-muted dark:text-charcoal-muted">Request ID</dt>
-                <dd className="mt-0.5 break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
+                <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                  Request ID
+                </dt>
+                <dd className="mt-1 break-all font-mono text-xs text-ink tabular-figures dark:text-night-ink">
                   {tx.requestId ?? '—'}
                 </dd>
               </div>
+
               <div>
-                <dt className="text-paper-muted dark:text-charcoal-muted">Timestamp</dt>
-                <dd className="mt-0.5 font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
+                <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                  <Clock className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Committed at</span>
+                </dt>
+                <dd className="mt-1 font-mono text-xs text-ink tabular-figures dark:text-night-ink">
                   {formatTimestamp(tx.createdAt)}
                 </dd>
               </div>
+
               {tx.description && (
-                <div>
-                  <dt className="text-paper-muted dark:text-charcoal-muted">Description</dt>
-                  <dd className="mt-0.5 text-paper-ink dark:text-charcoal-ink">{tx.description}</dd>
+                <div className="sm:col-span-2">
+                  <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                    Description
+                  </dt>
+                  <dd className="mt-1 text-sm text-ink dark:text-night-ink">{tx.description}</dd>
                 </div>
               )}
+
               {tx.reference && (
-                <div>
-                  <dt className="text-paper-muted dark:text-charcoal-muted">Reference</dt>
-                  <dd className="mt-0.5 font-mono text-paper-ink dark:text-charcoal-ink">
+                <div className="sm:col-span-2">
+                  <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                    Reference
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs text-ink dark:text-night-ink">
                     {tx.reference}
                   </dd>
                 </div>
               )}
+
               {tx.reversalOf && (
-                <div className="sm:col-span-2">
-                  <dt className="text-paper-muted dark:text-charcoal-muted">Reversal of</dt>
-                  <dd className="mt-0.5 font-mono">
+                <div className="sm:col-span-2 lg:col-span-4">
+                  <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+                    Reversal of original transaction
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs">
                     <Link
                       to={`/app/transactions/${encodeURIComponent(tx.reversalOf)}`}
-                      className="text-ledger hover:underline dark:text-emerald-400"
+                      className="text-brass-ink hover:underline dark:text-brass-dark"
                     >
                       {tx.reversalOf}
                     </Link>

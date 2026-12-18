@@ -164,9 +164,9 @@ describe('Admin Integrity Check, Audit Log, and role isolation', () => {
 
     // Second run -> DRIFT DETECTED
     await user.click(screen.getByRole('button', { name: /Run check/i }));
-    expect(await screen.findByText('DRIFT DETECTED')).toBeInTheDocument();
-    expect(screen.getByText('Tampered Wallet')).toBeInTheDocument();
-    expect(screen.getByText('499.00')).toBeInTheDocument();
+    expect((await screen.findAllByText('DRIFT DETECTED')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Tampered Wallet').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('499.00').length).toBeGreaterThanOrEqual(1);
   });
 
   it('filters and paginates audit logs on /app/admin/audit', async () => {
@@ -195,8 +195,10 @@ describe('Admin Integrity Check, Audit Log, and role isolation', () => {
 
     renderAdminApp('/app/admin/audit');
 
-    expect(await screen.findByText('RECONCILIATION_COMPLETED')).toBeInTheDocument();
-    expect(screen.getByText('req-audit-91')).toBeInTheDocument();
+    expect((await screen.findAllByText('RECONCILIATION_COMPLETED')).length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(screen.getAllByText(/req-audit-91/i).length).toBeGreaterThanOrEqual(1);
 
     await user.type(screen.getByLabelText(/^Entity$/i), 'TRANSACTION');
     await user.type(screen.getByLabelText(/Request ID/i), 'req-tx-123');

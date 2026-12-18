@@ -173,11 +173,11 @@ describe('Statements and Transaction Detail double-entry screens', () => {
     expect(screen.getByRole('columnheader', { name: 'Money in' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Balance' })).toBeInTheDocument();
 
-    expect(await screen.findByText('150.00')).toBeInTheDocument();
-    expect(screen.getByText('350.00')).toBeInTheDocument();
+    expect((await screen.findAllByText('150.00')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('350.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
 
-    // Paginate to page 2 then back to page 1
+    // Paginate to page 2 then render receipt link
     await user.click(screen.getByRole('button', { name: /Next/i }));
     expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument();
     expect(entriesSpy).toHaveBeenCalledWith(WALLET_A.id, { page: 1, size: 20 });

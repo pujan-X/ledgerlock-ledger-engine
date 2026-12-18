@@ -19,7 +19,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <div className="space-y-1.5">
       <label
         htmlFor={selectId}
-        className="block text-sm font-medium text-paper-ink dark:text-charcoal-ink"
+        className="block text-xs font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted"
       >
         {label}
       </label>
@@ -28,22 +28,22 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         id={selectId}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? errorId : hint ? hintId : undefined}
-        className={`min-h-[44px] w-full rounded-md border bg-white px-3 py-2 text-sm text-paper-ink transition-colors duration-150 dark:bg-charcoal dark:text-charcoal-ink ${
+        className={`min-h-[44px] w-full rounded-lg border bg-paper-card px-3 py-2 text-base text-ink transition-colors duration-150 dark:bg-night dark:text-night-ink ${
           error
-            ? 'border-red-600 focus:border-red-600'
-            : 'border-paper-border focus:border-ledger dark:border-charcoal-border dark:focus:border-ledger-darkAccent'
+            ? 'border-danger focus:border-danger'
+            : 'border-paper-border focus:border-brass dark:border-night-border dark:focus:border-brass-dark'
         } ${className}`}
         {...props}
       >
         {children}
       </select>
       {hint && !error && (
-        <p id={hintId} className="text-xs text-paper-muted dark:text-charcoal-muted">
+        <p id={hintId} className="text-xs text-ink-muted dark:text-night-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">
+        <p id={errorId} role="alert" className="text-xs font-medium text-danger dark:text-red-400">
           {error}
         </p>
       )}

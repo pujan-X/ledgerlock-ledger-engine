@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient, type ReconciliationReportResponse } from '../../api/client';
@@ -23,20 +23,20 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
 
   return (
     <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper-hairline pb-4 dark:border-charcoal-border">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper-hairline pb-4 dark:border-night-border">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
             Latest report
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
             <Badge tone={isOk ? 'balanced' : 'rose'}>{isOk ? 'OK' : 'DRIFT DETECTED'}</Badge>
-            <span className="font-mono text-xs text-paper-muted tabular-figures dark:text-charcoal-muted">
+            <span className="font-mono text-xs text-ink-muted tabular-figures dark:text-night-muted">
               Last run: {formatTimestamp(report.createdAt)}
             </span>
           </div>
         </div>
         {report.triggeredBy && (
-          <span className="font-mono text-xs text-paper-muted dark:text-charcoal-muted">
+          <span className="font-mono text-xs text-ink-muted dark:text-night-muted">
             Triggered by: {report.triggeredBy}
           </span>
         )}
@@ -44,52 +44,56 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
 
       {/* Metrics grid */}
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-md border border-paper-hairline bg-paper p-3 dark:border-charcoal-border dark:bg-charcoal">
-          <dt className="text-xs text-paper-muted dark:text-charcoal-muted">Accounts checked</dt>
-          <dd className="mt-1 font-mono text-lg font-semibold text-paper-ink tabular-figures dark:text-charcoal-ink">
+        <div className="rounded-lg border border-paper-hairline bg-paper p-3.5 dark:border-night-border dark:bg-night">
+          <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+            Accounts checked
+          </dt>
+          <dd className="mt-1 font-serif text-2xl font-semibold text-ink tabular-figures dark:text-night-ink">
             {report.accountsChecked ?? 0}
           </dd>
         </div>
 
-        <div className="rounded-md border border-paper-hairline bg-paper p-3 dark:border-charcoal-border dark:bg-charcoal">
-          <dt className="text-xs text-paper-muted dark:text-charcoal-muted">Mismatched accounts</dt>
+        <div className="rounded-lg border border-paper-hairline bg-paper p-3.5 dark:border-night-border dark:bg-night">
+          <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+            Mismatched accounts
+          </dt>
           <dd
-            className={`mt-1 font-mono text-lg font-semibold tabular-figures ${
+            className={`mt-1 font-serif text-2xl font-semibold tabular-figures ${
               (report.mismatchedAccounts ?? 0) > 0
-                ? 'text-red-700 dark:text-red-400'
-                : 'text-ledger dark:text-emerald-400'
+                ? 'text-danger dark:text-red-400'
+                : 'text-balanced dark:text-emerald-400'
             }`}
           >
             {report.mismatchedAccounts ?? 0}
             {typeof report.totalDiscrepancyCount === 'number' &&
               report.totalDiscrepancyCount > (report.mismatchedAccounts ?? 0) && (
-                <span className="ml-1.5 text-xs font-normal text-paper-muted dark:text-charcoal-muted">
+                <span className="ml-1.5 font-sans text-xs font-normal text-ink-muted dark:text-night-muted">
                   ({report.totalDiscrepancyCount} total)
                 </span>
               )}
           </dd>
         </div>
 
-        <div className="rounded-md border border-paper-hairline bg-paper p-3 dark:border-charcoal-border dark:bg-charcoal">
-          <dt className="text-xs text-paper-muted dark:text-charcoal-muted">
-            Unbalanced transactions
+        <div className="rounded-lg border border-paper-hairline bg-paper p-3.5 dark:border-night-border dark:bg-night">
+          <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+            Unbalanced tx
           </dt>
           <dd
-            className={`mt-1 font-mono text-lg font-semibold tabular-figures ${
+            className={`mt-1 font-serif text-2xl font-semibold tabular-figures ${
               (report.unbalancedTransactions ?? 0) > 0
-                ? 'text-red-700 dark:text-red-400'
-                : 'text-ledger dark:text-emerald-400'
+                ? 'text-danger dark:text-red-400'
+                : 'text-balanced dark:text-emerald-400'
             }`}
           >
             {report.unbalancedTransactions ?? 0}
           </dd>
         </div>
 
-        <div className="rounded-md border border-paper-hairline bg-paper p-3 dark:border-charcoal-border dark:bg-charcoal">
-          <dt className="text-xs text-paper-muted dark:text-charcoal-muted">
-            Global debits = credits
+        <div className="rounded-lg border border-paper-hairline bg-paper p-3.5 dark:border-night-border dark:bg-night">
+          <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
+            Debits = credits
           </dt>
-          <dd className="mt-1 font-mono text-sm font-semibold text-paper-ink tabular-figures dark:text-charcoal-ink">
+          <dd className="mt-1 font-mono text-sm font-semibold text-ink tabular-figures dark:text-night-ink">
             {report.globalBalanced ? 'Yes (balanced)' : 'No (mismatch)'}
           </dd>
         </div>
@@ -97,11 +101,11 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
 
       {/* Global & per-currency totals */}
       <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+        <h3 className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
           Per-currency net totals (must equal 0.0000)
         </h3>
         {currencyEntries.length === 0 ? (
-          <p className="text-xs text-paper-muted dark:text-charcoal-muted">
+          <p className="text-xs text-ink-muted dark:text-night-muted">
             No currency balances recorded yet.
           </p>
         ) : (
@@ -111,16 +115,16 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
               return (
                 <div
                   key={currency}
-                  className="flex items-center justify-between rounded-md border border-paper-hairline bg-paper px-3 py-2 text-xs dark:border-charcoal-border dark:bg-charcoal"
+                  className="flex items-center justify-between rounded-lg border border-paper-hairline bg-paper px-3 py-2.5 text-xs dark:border-night-border dark:bg-night"
                 >
-                  <span className="font-mono font-medium text-paper-ink dark:text-charcoal-ink">
+                  <span className="font-mono font-semibold text-ink dark:text-night-ink">
                     {currency}
                   </span>
                   <span
                     className={`font-mono font-semibold tabular-figures ${
                       isZero
-                        ? 'text-ledger dark:text-emerald-400'
-                        : 'text-red-700 dark:text-red-400'
+                        ? 'text-balanced dark:text-emerald-400'
+                        : 'text-danger dark:text-red-400'
                     }`}
                   >
                     {formatPlainDecimal(rawSum)}
@@ -135,13 +139,13 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
       {/* Discrepancy list (when DRIFT_DETECTED) */}
       {discrepancies.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-danger dark:text-red-400">
             Account discrepancies
           </h3>
-          <div className="overflow-x-auto rounded-md border border-red-300 dark:border-red-900">
+          <div className="hidden overflow-x-auto rounded-lg border border-danger/30 sm:block dark:border-red-900">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-red-200 font-medium uppercase tracking-wider text-red-900 dark:border-red-900 dark:text-red-300">
+                <tr className="border-b border-danger/20 bg-danger-soft text-[11px] font-medium uppercase tracking-[0.06em] text-danger dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
                   <th className="px-3.5 py-2">Account</th>
                   <th className="px-3.5 py-2">Currency</th>
                   <th className="px-3.5 py-2 text-right">Cached</th>
@@ -150,10 +154,10 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
                   <th className="px-3.5 py-2">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-red-200 dark:divide-red-900/60">
+              <tbody className="divide-y divide-danger/15 dark:divide-red-900/60">
                 {discrepancies.map((d) => (
                   <tr key={d.accountId}>
-                    <td className="px-3.5 py-2 font-mono text-paper-ink dark:text-charcoal-ink">
+                    <td className="px-3.5 py-2 font-mono text-ink dark:text-night-ink">
                       {d.accountName ?? d.accountId}
                     </td>
                     <td className="px-3.5 py-2 font-mono">{d.currency}</td>
@@ -163,10 +167,10 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
                     <td className="px-3.5 py-2 text-right font-mono tabular-figures">
                       {formatPlainDecimal(d.computedBalance)}
                     </td>
-                    <td className="px-3.5 py-2 text-right font-mono font-semibold text-red-700 tabular-figures dark:text-red-400">
+                    <td className="px-3.5 py-2 text-right font-mono font-semibold text-danger tabular-figures dark:text-red-400">
                       {formatPlainDecimal(d.difference)}
                     </td>
-                    <td className="px-3.5 py-2 text-paper-muted dark:text-charcoal-muted">
+                    <td className="px-3.5 py-2 text-ink-muted dark:text-night-muted">
                       {d.reason ?? '—'}
                     </td>
                   </tr>
@@ -174,11 +178,31 @@ function ReportSummaryCard({ report }: { report: ReconciliationReportResponse })
               </tbody>
             </table>
           </div>
+
+          {/* Mobile discrepancy row cards */}
+          <div className="divide-y divide-danger/20 rounded-lg border border-danger/30 sm:hidden dark:border-red-900">
+            {discrepancies.map((d) => (
+              <div key={d.accountId} className="space-y-1 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-medium text-ink dark:text-night-ink">
+                    {d.accountName ?? d.accountId} ({d.currency})
+                  </span>
+                  <span className="font-mono font-semibold text-danger tabular-figures dark:text-red-400">
+                    Δ {formatPlainDecimal(d.difference)}
+                  </span>
+                </div>
+                <p className="font-mono text-[11px] text-ink-muted tabular-figures dark:text-night-muted">
+                  Cached {formatPlainDecimal(d.cachedBalance)} · Computed{' '}
+                  {formatPlainDecimal(d.computedBalance)}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {report.requestId && (
-        <p className="font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
+        <p className="font-mono text-[11px] text-ink-muted tabular-figures dark:text-night-muted">
           Report requestId: {report.requestId}
         </p>
       )}
@@ -260,11 +284,11 @@ export function ReconciliationPage() {
   const latestError = latestQuery.error instanceof LedgerApiError ? latestQuery.error : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper-border pb-4 dark:border-charcoal-border">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper-border pb-5 dark:border-night-border">
         <div className="max-w-2xl">
-          <div className="flex items-center gap-1.5">
-            <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+          <div className="flex items-center gap-1">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
               Admin · Reconciliation
             </p>
             <Tooltip
@@ -272,10 +296,10 @@ export function ReconciliationPage() {
               explanation="Runs inside a READ ONLY + REPEATABLE READ PostgreSQL snapshot so it verifies every balance and transaction without blocking transfers."
             />
           </div>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-paper-ink dark:text-charcoal-ink">
+          <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl dark:text-night-ink">
             Integrity Check
           </h1>
-          <p className="mt-1 text-sm text-paper-muted dark:text-charcoal-muted">
+          <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
             Recomputes every balance from the raw records and compares it with the stored number. It
             never changes any data.
           </p>
@@ -284,7 +308,7 @@ export function ReconciliationPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/app/admin/audit"
-            className="inline-flex min-h-[44px] items-center rounded-md border border-paper-border bg-white px-3.5 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-paper-border bg-paper-card px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-subtle dark:border-night-border dark:bg-night-surface dark:text-night-ink dark:hover:bg-night-elevated"
           >
             Audit log
           </Link>
@@ -293,7 +317,7 @@ export function ReconciliationPage() {
             loading={runMutation.isPending}
             disabled={runMutation.isPending}
             onClick={handleRunCheck}
-            leftIcon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+            leftIcon={<ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
           >
             Run check
           </Button>
@@ -330,7 +354,7 @@ export function ReconciliationPage() {
             variant="secondary"
             size="sm"
             onClick={() => void latestQuery.refetch()}
-            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
           >
             Retry
           </Button>
@@ -339,7 +363,7 @@ export function ReconciliationPage() {
         <ReportSummaryCard report={latestQuery.data} />
       ) : (
         <Card className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-paper-muted dark:text-charcoal-muted">
+          <p className="text-sm text-ink-muted dark:text-night-muted">
             No integrity check reports recorded yet. Click <strong>Run check</strong> to verify the
             ledger.
           </p>
@@ -348,11 +372,9 @@ export function ReconciliationPage() {
 
       {/* History list */}
       <Card className="overflow-hidden p-0 sm:p-0">
-        <div className="flex items-center justify-between border-b border-paper-border px-5 py-3 dark:border-charcoal-border">
-          <h2 className="text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
-            Check history
-          </h2>
-          <span className="font-mono text-xs text-paper-muted tabular-figures dark:text-charcoal-muted">
+        <div className="flex items-center justify-between border-b border-paper-border px-5 py-3.5 dark:border-night-border">
+          <h2 className="text-sm font-semibold text-ink dark:text-night-ink">Check history</h2>
+          <span className="font-mono text-xs text-ink-muted tabular-figures dark:text-night-muted">
             {historyQuery.data?.totalElements ?? 0} runs
           </span>
         </div>
@@ -363,15 +385,15 @@ export function ReconciliationPage() {
             <Skeleton className="h-8 w-full" />
           </div>
         ) : history.length === 0 ? (
-          <p className="p-5 text-sm text-paper-muted dark:text-charcoal-muted">
+          <p className="p-5 text-sm text-ink-muted dark:text-night-muted">
             No past reconciliation runs yet.
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-paper-border font-medium uppercase tracking-wider text-paper-muted dark:border-charcoal-border dark:text-charcoal-muted">
+                  <tr className="border-b border-paper-border bg-paper text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted dark:border-night-border dark:bg-night dark:text-night-muted">
                     <th className="px-5 py-2.5">Date</th>
                     <th className="px-5 py-2.5">Status</th>
                     <th className="px-5 py-2.5 text-right">Checked</th>
@@ -380,10 +402,10 @@ export function ReconciliationPage() {
                     <th className="px-5 py-2.5">Triggered by</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-paper-hairline dark:divide-charcoal-border">
+                <tbody className="divide-y divide-paper-hairline dark:divide-night-border">
                   {history.map((item) => (
                     <tr key={item.id}>
-                      <td className="whitespace-nowrap px-5 py-2.5 font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+                      <td className="whitespace-nowrap px-5 py-2.5 font-mono text-ink-muted tabular-figures dark:text-night-muted">
                         {formatTimestamp(item.createdAt)}
                       </td>
                       <td className="px-5 py-2.5">
@@ -400,7 +422,7 @@ export function ReconciliationPage() {
                       <td className="px-5 py-2.5 text-right font-mono tabular-figures">
                         {item.unbalancedTransactions ?? 0}
                       </td>
-                      <td className="px-5 py-2.5 font-mono text-paper-muted dark:text-charcoal-muted">
+                      <td className="px-5 py-2.5 font-mono text-ink-muted dark:text-night-muted">
                         {item.triggeredBy ?? '—'}
                       </td>
                     </tr>
@@ -409,8 +431,35 @@ export function ReconciliationPage() {
               </table>
             </div>
 
-            <div className="flex items-center justify-between border-t border-paper-border px-5 py-3 text-xs dark:border-charcoal-border">
-              <span className="font-mono text-paper-muted tabular-figures dark:text-charcoal-muted">
+            {/* Mobile stacked row cards (< 640px) */}
+            <div className="divide-y divide-paper-hairline sm:hidden dark:divide-night-border">
+              {history.map((item) => (
+                <div key={item.id} className="px-4 py-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-ink-muted tabular-figures dark:text-night-muted">
+                      {formatTimestamp(item.createdAt)}
+                    </span>
+                    <Badge tone={item.status === 'OK' ? 'balanced' : 'rose'}>
+                      {item.status === 'OK' ? 'OK' : 'DRIFT DETECTED'}
+                    </Badge>
+                  </div>
+                  <details className="mt-2">
+                    <summary className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 font-medium text-brass-ink dark:text-brass-dark">
+                      <span>Details ({item.accountsChecked ?? 0} checked)</span>
+                      <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    </summary>
+                    <div className="mt-2 space-y-1 rounded-lg border border-paper-hairline bg-paper p-2.5 font-mono text-[11px] dark:border-night-border dark:bg-night">
+                      <p>Mismatches: {item.mismatchedAccounts ?? 0}</p>
+                      <p>Unbalanced tx: {item.unbalancedTransactions ?? 0}</p>
+                      <p>Triggered by: {item.triggeredBy ?? '—'}</p>
+                    </div>
+                  </details>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-paper-border px-5 py-3 text-xs dark:border-night-border">
+              <span className="font-mono text-ink-muted tabular-figures dark:text-night-muted">
                 Page {historyPage + 1} of {Math.max(totalPages, 1)}
               </span>
               <div className="flex items-center gap-2">
@@ -421,7 +470,9 @@ export function ReconciliationPage() {
                   onClick={() => {
                     setHistoryPage((p) => Math.max(0, p - 1));
                   }}
-                  leftIcon={<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />}
+                  leftIcon={
+                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  }
                 >
                   Previous
                 </Button>
@@ -434,7 +485,7 @@ export function ReconciliationPage() {
                   }}
                 >
                   <span>Next</span>
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </div>
             </div>

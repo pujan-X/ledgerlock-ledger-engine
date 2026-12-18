@@ -14,11 +14,12 @@ export function ApiErrorAlert({ error, retryCountdown = 0 }: ApiErrorAlertProps)
   return (
     <div
       role="alert"
-      className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-950 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200"
+      className="rounded-lg border border-danger/30 bg-danger-soft p-3.5 text-sm text-danger dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle
-          className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
+          className="mt-0.5 h-4 w-4 shrink-0 text-danger dark:text-red-400"
+          strokeWidth={1.5}
           aria-hidden="true"
         />
         <div className="min-w-0 flex-1">
@@ -35,9 +36,9 @@ export function ApiErrorAlert({ error, retryCountdown = 0 }: ApiErrorAlertProps)
           )}
           {(error.requestId || error.code === 'CORS_REJECTED' || error.code) && (
             <details className="mt-2 text-xs opacity-90">
-              <summary className="inline-flex cursor-pointer items-center gap-1 font-medium">
+              <summary className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 font-medium">
                 <span>Technical details</span>
-                <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                <ChevronDown className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               </summary>
               <div className="mt-1.5 space-y-0.5 font-mono tabular-figures">
                 <p>code: {error.code}</p>

@@ -13,6 +13,7 @@ import {
 } from '../../api/client';
 import { LedgerApiError } from '../../api/errors';
 import { generateIdempotencyKey } from '../../api/idempotency';
+import { TAccountMotif } from '../../components/ledger/TAccountMotif';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -22,10 +23,12 @@ import { Select } from '../../components/ui/Select';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { useToast } from '../../components/ui/toastContext';
+import { shortAccountId } from '../../lib/formatId';
 import {
   MAX_TRANSFER_MINOR_UNITS,
   UI_AMOUNT_REGEX,
   formatCurrencyDisplay,
+  formatPlainDecimal,
   normalizeAmountString,
   parsePositiveMinorUnits,
 } from '../../lib/money';
@@ -114,6 +117,46 @@ interface TransferReceipt {
   replayHistoryCount: number;
 }
 
+const STEPS = [
+  { number: 1, label: 'Details' },
+  { number: 2, label: 'Review' },
+  { number: 3, label: 'Done' },
+] as const;
+
+function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 }) {
+  return (
+    <nav
+      aria-label="Transfer progress"
+      className="rounded-lg border border-paper-border bg-paper-card p-3 shadow-ledger dark:border-night-border dark:bg-night-surface"
+    >
+      <ol className="grid grid-cols-3 gap-2">
+        {STEPS.map((step) => {
+          const isComplete = step.number < currentStep;
+          const isCurrent = step.number === currentStep;
+          return (
+            <li
+              key={step.number}
+              aria-current={isCurrent ? 'step' : undefined}
+              className={`flex items-center justify-center gap-2 rounded-md px-2 py-2 text-xs font-medium ${
+                isCurrent
+                  ? 'bg-ink text-white dark:bg-night-ink dark:text-ink'
+                  : isComplete
+                    ? 'bg-balanced-soft text-balanced dark:bg-emerald-950/30 dark:text-emerald-300'
+                    : 'text-ink-muted dark:text-night-muted'
+              }`}
+            >
+              <span className="font-mono tabular-figures">
+                {isComplete ? '✓' : `0${step.number}`}
+              </span>
+              <span>{step.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 export function TransferPage() {
   const { user } = useAuth();
   const { pushToast } = useToast();
@@ -179,7 +222,6 @@ export function TransferPage() {
     );
   }, [activeWallets, fromWallet]);
 
-  // Select default source wallet once accounts load
   useEffect(() => {
     if (activeWallets.length === 0) {
       return;
@@ -193,7 +235,6 @@ export function TransferPage() {
     }
   }, [activeWallets, fromAccountId, preselectedFromId, setValue]);
 
-  // Auto-select matching destination wallet when source wallet changes
   useEffect(() => {
     if (destinationMode !== 'my_wallet') {
       return;
@@ -204,8 +245,6 @@ export function TransferPage() {
     }
   }, [destinationMode, sameCurrencyOwnDestinations, toMyWalletId, setValue]);
 
-  // Preserve the exact same Idempotency-Key across retries of the identical transfer intent;
-  // regenerate only if sender, recipient, amount, description, or reference changes.
   const activeDestId =
     destinationMode === 'my_wallet' ? toMyWalletId.trim() : toOtherAccountId.trim();
   const intentSignature = `${fromAccountId}|${activeDestId}|${watchedAmount.trim()}|${watchedDescription.trim()}|${watchedReference.trim()}`;
@@ -420,19 +459,23 @@ export function TransferPage() {
     ? ownedWallets.find((w) => w.id === receipt.fromWalletId)
     : undefined;
 
+  const currentStep: 1 | 2 | 3 = receipt ? 3 : confirmation ? 2 : 1;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="border-b border-paper-border pb-4 dark:border-charcoal-border">
-        <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="border-b border-paper-border pb-5 dark:border-night-border">
+        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted dark:text-night-muted">
           Double-entry transfer
         </p>
-        <h1 className="mt-1 text-xl font-semibold tracking-tight text-paper-ink dark:text-charcoal-ink">
+        <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl dark:text-night-ink">
           Send money
         </h1>
-        <p className="mt-1 text-sm text-paper-muted dark:text-charcoal-muted">
+        <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
           Move test funds between your own wallets or to another person&apos;s active wallet ID.
         </p>
       </div>
+
+      <StepIndicator currentStep={currentStep} />
 
       {accountsQuery.isLoading ? (
         <Card className="space-y-4">
@@ -459,32 +502,32 @@ export function TransferPage() {
             variant="secondary"
             size="sm"
             onClick={() => void accountsQuery.refetch()}
-            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
           >
             Retry
           </Button>
         </Card>
       ) : activeWallets.length === 0 ? (
         <Card className="space-y-4">
-          <p className="text-sm text-paper-ink dark:text-charcoal-ink">
+          <p className="text-sm text-ink dark:text-night-ink">
             Create a wallet and add test money on your dashboard before sending a transfer.
           </p>
           <Link
             to="/app"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-ledger px-4 text-sm font-medium text-white hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-ink-hover dark:bg-night-ink dark:text-ink dark:hover:bg-white"
           >
             Go to dashboard
           </Link>
         </Card>
       ) : receipt ? (
-        <Card className="space-y-5">
+        <div className="space-y-5">
           {receipt.latestResult.replayed && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-start gap-2.5 rounded-md border border-green-800/25 bg-ledger-soft p-3.5 text-sm text-ledger dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-300"
+              className="flex items-start gap-2.5 rounded-lg border border-green-800/25 bg-balanced-soft p-3.5 text-sm text-balanced dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-300"
             >
-              <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <div className="space-y-1">
                 <p className="font-medium">
                   This request was already processed, so you were not charged twice.
@@ -503,134 +546,130 @@ export function TransferPage() {
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 rounded-md border border-paper-border bg-paper-subtle px-3 py-2.5 text-xs text-paper-ink dark:border-charcoal-border dark:bg-charcoal-elevated dark:text-charcoal-ink"
+              className="flex items-center gap-2 rounded-lg border border-paper-border bg-paper-card px-3.5 py-2.5 text-xs text-ink dark:border-night-border dark:bg-night-surface dark:text-night-ink"
             >
-              <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+              <RefreshCw
+                className="h-3.5 w-3.5 shrink-0 animate-spin"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
               <span>{conflictNotice}</span>
             </div>
           )}
 
           <ApiErrorAlert error={apiError} />
 
-          <div className="flex items-start justify-between gap-3 border-b border-paper-hairline pb-4 dark:border-charcoal-border">
-            <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ledger-soft text-ledger dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Check className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-base font-semibold text-paper-ink dark:text-charcoal-ink">
+          <Card className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-lg font-semibold text-ink dark:text-night-ink">
                   Transfer posted
                 </h2>
-                <p className="mt-0.5 font-mono text-sm text-paper-ink tabular-figures dark:text-charcoal-ink">
-                  {formatCurrencyDisplay(receipt.amount, receipt.currency)} sent
-                </p>
+                <Badge tone="balanced">{receipt.latestResult.data.status ?? 'POSTED'}</Badge>
               </div>
+              <span className="font-mono text-sm font-medium text-ink tabular-figures dark:text-night-ink">
+                {formatCurrencyDisplay(receipt.amount, receipt.currency)} sent
+              </span>
             </div>
-            <Badge tone="balanced">{receipt.latestResult.data.status ?? 'POSTED'}</Badge>
-          </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-md border border-paper-hairline bg-paper p-3 text-xs dark:border-charcoal-border dark:bg-charcoal">
-              <p className="font-medium uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
-                Money out (Debit)
+            <TAccountMotif
+              title="Posted T-Account Receipt"
+              badgeText={receipt.currency}
+              debits={[
+                {
+                  accountLabel: receipt.fromWalletName,
+                  sublabel: `Account #${shortAccountId(receipt.fromWalletId)}`,
+                  meta: refreshedSenderWallet
+                    ? `Current balance: ${formatCurrencyDisplay(refreshedSenderWallet.balance, receipt.currency)}`
+                    : undefined,
+                  amountFormatted: formatCurrencyDisplay(receipt.amount, receipt.currency),
+                },
+              ]}
+              credits={[
+                {
+                  accountLabel: receipt.toLabel,
+                  sublabel: `Account #${shortAccountId(receipt.toAccountId)}`,
+                  amountFormatted: formatCurrencyDisplay(receipt.amount, receipt.currency),
+                },
+              ]}
+              totalDebitFormatted={formatPlainDecimal(receipt.amount)}
+              totalCreditFormatted={formatPlainDecimal(receipt.amount)}
+              balanced
+            />
+
+            <dl className="grid gap-3 rounded-lg border border-paper-hairline bg-paper p-3.5 text-xs sm:grid-cols-2 dark:border-night-border dark:bg-night">
+              <div>
+                <dt className="text-ink-muted dark:text-night-muted">Transaction ID</dt>
+                <dd className="mt-0.5 break-all font-mono text-ink tabular-figures dark:text-night-ink">
+                  {receipt.latestResult.data.id}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted dark:text-night-muted">Idempotency-Key</dt>
+                <dd className="mt-0.5 break-all font-mono text-ink tabular-figures dark:text-night-ink">
+                  {receipt.idempotencyKey}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Retry demo box */}
+            <div className="space-y-3 rounded-lg border border-brass/30 bg-brass-soft p-4 dark:border-brass-dark/40 dark:bg-amber-950/25">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <h3 className="text-sm font-semibold text-ink dark:text-night-ink">
+                    Test idempotency
+                  </h3>
+                  <Tooltip
+                    label="Retry demo"
+                    explanation="Resends this exact JSON request with the exact same Idempotency-Key header. LedgerLock returns the original transaction instead of moving money again."
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={retryingDemo}
+                  disabled={retryingDemo}
+                  onClick={() => void handleRetryDemo()}
+                  leftIcon={
+                    <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  }
+                >
+                  Retry demo
+                </Button>
+              </div>
+              <p className="text-xs leading-relaxed text-ink-muted dark:text-night-muted">
+                Click <strong>Retry demo</strong> to send the exact same request and{' '}
+                <code className="font-mono">Idempotency-Key</code> again—proving duplicate clicks or
+                network retries never charge twice.
               </p>
-              <p className="mt-1 font-medium text-paper-ink dark:text-charcoal-ink">
-                {receipt.fromWalletName}
-              </p>
-              <p className="mt-0.5 font-mono font-semibold text-red-700 tabular-figures dark:text-red-400">
-                -{formatCurrencyDisplay(receipt.amount, receipt.currency)}
-              </p>
-              {refreshedSenderWallet && (
-                <p className="mt-1 font-mono text-[11px] text-paper-muted tabular-figures dark:text-charcoal-muted">
-                  Current balance:{' '}
-                  {formatCurrencyDisplay(refreshedSenderWallet.balance, receipt.currency)}
-                </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button onClick={handleStartNewTransfer}>Send another transfer</Button>
+              {receipt.latestResult.data.id && (
+                <Link
+                  to={`/app/transactions/${encodeURIComponent(receipt.latestResult.data.id)}`}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-paper-border bg-paper-card px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-subtle dark:border-night-border dark:bg-night-surface dark:text-night-ink dark:hover:bg-night-elevated"
+                >
+                  Inspect receipt
+                </Link>
               )}
-            </div>
-
-            <div className="rounded-md border border-paper-hairline bg-paper p-3 text-xs dark:border-charcoal-border dark:bg-charcoal">
-              <p className="font-medium uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
-                Money in (Credit)
-              </p>
-              <p className="mt-1 break-all font-medium text-paper-ink dark:text-charcoal-ink">
-                {receipt.toLabel}
-              </p>
-              <p className="mt-0.5 font-mono font-semibold text-ledger tabular-figures dark:text-emerald-400">
-                +{formatCurrencyDisplay(receipt.amount, receipt.currency)}
-              </p>
-            </div>
-          </div>
-
-          <dl className="grid gap-3 rounded-md border border-paper-hairline bg-paper p-3.5 text-xs sm:grid-cols-2 dark:border-charcoal-border dark:bg-charcoal">
-            <div>
-              <dt className="text-paper-muted dark:text-charcoal-muted">Transaction ID</dt>
-              <dd className="mt-0.5 break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
-                {receipt.latestResult.data.id}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-paper-muted dark:text-charcoal-muted">Idempotency-Key</dt>
-              <dd className="mt-0.5 break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
-                {receipt.idempotencyKey}
-              </dd>
-            </div>
-          </dl>
-
-          {/* Retry demo box */}
-          <div className="space-y-3 rounded-md border border-paper-border bg-paper-subtle p-4 dark:border-charcoal-border dark:bg-charcoal-elevated">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <h3 className="text-sm font-semibold text-paper-ink dark:text-charcoal-ink">
-                  Test idempotency
-                </h3>
-                <Tooltip
-                  label="Retry demo"
-                  explanation="Resends this exact JSON request with the exact same Idempotency-Key header. LedgerLock returns the original transaction instead of moving money again."
-                />
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={retryingDemo}
-                disabled={retryingDemo}
-                onClick={() => void handleRetryDemo()}
-                leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
-              >
-                Retry demo
-              </Button>
-            </div>
-            <p className="text-xs leading-relaxed text-paper-muted dark:text-charcoal-muted">
-              Click <strong>Retry demo</strong> to send the exact same request and{' '}
-              <code className="font-mono">Idempotency-Key</code> again—proving duplicate clicks or
-              network retries never charge twice.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={handleStartNewTransfer}>Send another transfer</Button>
-            {receipt.latestResult.data.id && (
               <Link
-                to={`/app/transactions/${encodeURIComponent(receipt.latestResult.data.id)}`}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+                to="/app"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium text-ink-muted hover:text-ink dark:text-night-muted dark:hover:text-night-ink"
               >
-                Inspect receipt
+                Back to dashboard
               </Link>
-            )}
-            <Link
-              to="/app"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-paper-border bg-white px-4 text-sm font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
-            >
-              Back to dashboard
-            </Link>
-          </div>
-        </Card>
+            </div>
+          </Card>
+        </div>
       ) : confirmation ? (
         <Card className="space-y-5">
-          <div className="border-b border-paper-hairline pb-3 dark:border-charcoal-border">
-            <p className="font-mono text-xs uppercase tracking-wider text-paper-muted dark:text-charcoal-muted">
-              Step 2 of 2 · Confirmation
+          <div className="border-b border-paper-hairline pb-3 dark:border-night-border">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-brass-ink dark:text-brass-dark">
+              Step 2 of 3 · Review before posting
             </p>
-            <h2 className="mt-1 text-base font-semibold text-paper-ink dark:text-charcoal-ink">
+            <h2 className="mt-1 font-serif text-lg font-semibold text-ink dark:text-night-ink">
               Confirm transfer
             </h2>
           </div>
@@ -639,16 +678,20 @@ export function TransferPage() {
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 rounded-md border border-paper-border bg-paper-subtle px-3 py-2.5 text-xs text-paper-ink dark:border-charcoal-border dark:bg-charcoal-elevated dark:text-charcoal-ink"
+              className="flex items-center gap-2 rounded-lg border border-paper-border bg-paper px-3.5 py-2.5 text-xs text-ink dark:border-night-border dark:bg-night dark:text-night-ink"
             >
-              <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+              <RefreshCw
+                className="h-3.5 w-3.5 shrink-0 animate-spin"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
               <span>{conflictNotice}</span>
             </div>
           )}
 
           <ApiErrorAlert error={apiError} retryCountdown={retryCountdown} />
 
-          <p className="rounded-md border border-paper-border bg-paper p-3.5 text-sm text-paper-ink dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink">
+          <p className="rounded-lg border border-paper-border bg-paper p-3.5 text-sm text-ink dark:border-night-border dark:bg-night dark:text-night-ink">
             You are sending{' '}
             <strong className="font-mono tabular-figures">
               {formatCurrencyDisplay(
@@ -661,27 +704,51 @@ export function TransferPage() {
             <strong className="break-all">{confirmation.toLabel}</strong>.
           </p>
 
+          <TAccountMotif
+            title="Pending T-Account Preview"
+            badgeText={confirmation.fromWallet.currency}
+            debits={[
+              {
+                accountLabel: confirmation.fromWallet.name ?? 'Sender wallet',
+                sublabel: `Account #${shortAccountId(confirmation.fromWallet.id)}`,
+                amountFormatted: formatCurrencyDisplay(
+                  confirmation.amount,
+                  confirmation.fromWallet.currency ?? 'USD',
+                ),
+              },
+            ]}
+            credits={[
+              {
+                accountLabel: confirmation.toLabel,
+                sublabel: `Account #${shortAccountId(confirmation.toAccountId)}`,
+                amountFormatted: formatCurrencyDisplay(
+                  confirmation.amount,
+                  confirmation.fromWallet.currency ?? 'USD',
+                ),
+              },
+            ]}
+            totalDebitFormatted={formatPlainDecimal(confirmation.amount)}
+            totalCreditFormatted={formatPlainDecimal(confirmation.amount)}
+            balanced
+          />
+
           <dl className="grid gap-2.5 text-xs">
-            <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-charcoal-border">
-              <dt className="text-paper-muted dark:text-charcoal-muted">Idempotency-Key</dt>
-              <dd className="break-all font-mono text-paper-ink tabular-figures dark:text-charcoal-ink">
+            <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-night-border">
+              <dt className="text-ink-muted dark:text-night-muted">Idempotency-Key</dt>
+              <dd className="break-all font-mono text-ink tabular-figures dark:text-night-ink">
                 {confirmation.idempotencyKey}
               </dd>
             </div>
             {confirmation.description && (
-              <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-charcoal-border">
-                <dt className="text-paper-muted dark:text-charcoal-muted">Note</dt>
-                <dd className="text-paper-ink dark:text-charcoal-ink">
-                  {confirmation.description}
-                </dd>
+              <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-night-border">
+                <dt className="text-ink-muted dark:text-night-muted">Note</dt>
+                <dd className="text-ink dark:text-night-ink">{confirmation.description}</dd>
               </div>
             )}
             {confirmation.reference && (
-              <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-charcoal-border">
-                <dt className="text-paper-muted dark:text-charcoal-muted">Reference</dt>
-                <dd className="font-mono text-paper-ink dark:text-charcoal-ink">
-                  {confirmation.reference}
-                </dd>
+              <div className="flex justify-between gap-4 border-b border-paper-hairline pb-2 dark:border-night-border">
+                <dt className="text-ink-muted dark:text-night-muted">Reference</dt>
+                <dd className="font-mono text-ink dark:text-night-ink">{confirmation.reference}</dd>
               </div>
             )}
           </dl>
@@ -720,51 +787,51 @@ export function TransferPage() {
             >
               {activeWallets.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.name} ({w.currency}) · Balance:{' '}
+                  {w.name} #{shortAccountId(w.id)} ({w.currency}) · Balance:{' '}
                   {formatCurrencyDisplay(w.balance, w.currency ?? 'USD')}
                 </option>
               ))}
             </Select>
 
             {fromWallet && (
-              <p className="font-mono text-xs text-paper-muted tabular-figures dark:text-charcoal-muted">
+              <p className="font-mono text-xs text-ink-muted tabular-figures dark:text-night-muted">
                 Available in {fromWallet.name}:{' '}
                 {formatCurrencyDisplay(fromWallet.balance, fromWallet.currency ?? 'USD')}
               </p>
             )}
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-paper-ink dark:text-charcoal-ink">
+              <legend className="text-xs font-medium uppercase tracking-[0.06em] text-ink-muted dark:text-night-muted">
                 Send to
               </legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label
-                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-ledger ${
+                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 focus-within:ring-2 focus-within:ring-brass ${
                     destinationMode === 'my_wallet'
-                      ? 'border-ledger bg-ledger-soft text-ledger dark:border-ledger-darkAccent dark:bg-emerald-950/30 dark:text-emerald-300'
-                      : 'border-paper-border bg-white text-paper-ink hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink'
+                      ? 'border-ink bg-paper-subtle text-ink dark:border-brass-dark dark:bg-night-elevated dark:text-night-ink'
+                      : 'border-paper-border bg-paper-card text-ink-muted hover:bg-paper-subtle dark:border-night-border dark:bg-night dark:text-night-muted'
                   }`}
                 >
                   <input
                     type="radio"
                     value="my_wallet"
-                    className="h-4 w-4 shrink-0 accent-ledger"
+                    className="h-4 w-4 shrink-0 accent-ink dark:accent-brass-dark"
                     {...register('destinationMode')}
                   />
                   <span>One of my wallets</span>
                 </label>
 
                 <label
-                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-ledger ${
+                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 focus-within:ring-2 focus-within:ring-brass ${
                     destinationMode === 'other_account'
-                      ? 'border-ledger bg-ledger-soft text-ledger dark:border-ledger-darkAccent dark:bg-emerald-950/30 dark:text-emerald-300'
-                      : 'border-paper-border bg-white text-paper-ink hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink'
+                      ? 'border-ink bg-paper-subtle text-ink dark:border-brass-dark dark:bg-night-elevated dark:text-night-ink'
+                      : 'border-paper-border bg-paper-card text-ink-muted hover:bg-paper-subtle dark:border-night-border dark:bg-night dark:text-night-muted'
                   }`}
                 >
                   <input
                     type="radio"
                     value="other_account"
-                    className="h-4 w-4 shrink-0 accent-ledger"
+                    className="h-4 w-4 shrink-0 accent-ink dark:accent-brass-dark"
                     {...register('destinationMode')}
                   />
                   <span>Another person&apos;s ID</span>
@@ -781,14 +848,18 @@ export function TransferPage() {
                 >
                   {sameCurrencyOwnDestinations.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {w.name} ({w.currency}) · Balance:{' '}
+                      {w.name} #{shortAccountId(w.id)} ({w.currency}) · Balance:{' '}
                       {formatCurrencyDisplay(w.balance, w.currency ?? 'USD')}
                     </option>
                   ))}
                 </Select>
               ) : (
-                <div className="flex items-start gap-2 rounded-md border border-paper-border bg-paper p-3 text-xs text-paper-muted dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-muted">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <div className="flex items-start gap-2 rounded-lg border border-paper-border bg-paper p-3 text-xs text-ink-muted dark:border-night-border dark:bg-night dark:text-night-muted">
+                  <Info
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>
                     You only have one active {fromWallet?.currency ?? ''} wallet right now. Create a
                     second {fromWallet?.currency ?? ''} wallet on your dashboard, or choose{' '}
@@ -839,7 +910,7 @@ export function TransferPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <Link
                 to="/app"
-                className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-paper-muted hover:text-paper-ink dark:text-charcoal-muted dark:hover:text-charcoal-ink"
+                className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-ink-muted hover:text-ink dark:text-night-muted dark:hover:text-night-ink"
               >
                 Cancel
               </Link>

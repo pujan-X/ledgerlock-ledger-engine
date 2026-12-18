@@ -3,11 +3,11 @@ export function DemoBanner() {
     <div
       role="region"
       aria-label="Demo environment notice"
-      className="border-b border-paper-border bg-paper-subtle px-4 py-1.5 text-center text-xs text-paper-muted dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-muted"
+      className="w-full overflow-hidden border-b border-ink/15 bg-ink px-4 py-1.5 text-center text-paper/90 dark:border-night-border dark:bg-night-surface dark:text-night-muted"
     >
-      <div className="mx-auto max-w-6xl">
-        <span>Demo only. Fake money. Do not enter real personal or financial data.</span>
-      </div>
+      <p className="mx-auto max-w-6xl truncate font-mono text-[11px] leading-tight sm:text-xs">
+        Demo only. Fake money. Do not enter real personal or financial data.
+      </p>
     </div>
   );
 }

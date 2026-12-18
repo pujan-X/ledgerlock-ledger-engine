@@ -37,8 +37,8 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
           initial={reducedMotion ? undefined : { opacity: 0 }}
           animate={reducedMotion ? undefined : { opacity: 1 }}
           exit={reducedMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          transition={{ duration: 0.15 }}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -50,22 +50,23 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
           }}
         >
           <motion.div
-            initial={reducedMotion ? undefined : { opacity: 0, y: 4 }}
+            initial={reducedMotion ? undefined : { opacity: 0, y: 12 }}
             animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, y: 4 }}
-            transition={{ duration: 0.16 }}
-            className="w-full max-w-md rounded-lg border border-paper-border bg-white p-6 shadow-sm dark:border-charcoal-border dark:bg-charcoal-surface"
+            exit={reducedMotion ? undefined : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.15 }}
+            className="w-full max-w-md rounded-t-xl border border-paper-border bg-paper-card px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-popover sm:rounded-lg sm:p-6 dark:border-night-border dark:bg-night-surface"
           >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-paper-border sm:hidden dark:bg-night-border" />
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id={titleId}
-                  className="text-base font-semibold text-paper-ink dark:text-charcoal-ink"
+                  className="font-serif text-lg font-semibold text-ink dark:text-night-ink"
                 >
                   {title}
                 </h2>
                 {description && (
-                  <p id={descId} className="mt-1 text-sm text-paper-muted dark:text-charcoal-muted">
+                  <p id={descId} className="mt-1 text-sm text-ink-muted dark:text-night-muted">
                     {description}
                   </p>
                 )}
@@ -74,9 +75,9 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-ink dark:text-night-muted dark:hover:bg-night-elevated dark:hover:text-night-ink"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
             <div className="mt-4">{children}</div>
