@@ -40,7 +40,7 @@ jobs:
 
       - name: Upload Surefire reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: surefire-unit-reports
           path: target/surefire-reports
@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload JaCoCo and test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-and-jacoco-reports
           path: |
@@ -105,7 +105,7 @@ jobs:
           outputs: type=docker,dest=/tmp/ledgerlock-image.tar
 
       - name: Upload Docker image artifact for scanning
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ledgerlock-docker-image
           path: /tmp/ledgerlock-image.tar
