@@ -31,7 +31,7 @@ export default {
           hover: '#14532D',
           active: '#0F3F22',
           soft: '#ECFDF3',
-          darkAccent: '#2E8B57',
+          darkAccent: '#1B6E3E',
         },
       },
     },

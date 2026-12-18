@@ -319,6 +319,29 @@ Full benchmark recorded from `jmeter\report-20261209-151322` (`50` funded setup 
 
 ---
 
+## Frontend
+
+A beginner-friendly React + TypeScript web interface lives in [`frontend/`](frontend/README.md) so anyone can test wallets, deposits, double-entry transfers, idempotent retries (**Retry demo**), chronological statements, and admin reconciliation visually without using `curl` or Swagger.
+
+- **Run locally** (with the backend running on `http://localhost:8080`):
+  ```bash
+  cd frontend
+  cp .env.example .env
+  npm install
+  npm run dev
+  ```
+- **Production CORS & Netlify deployment**: Configured in [`netlify.toml`](netlify.toml) with SPA redirects and strict security headers (`Content-Security-Policy`). In production, the backend's `CORS_ALLOWED_ORIGINS` **must** contain the exact deployed frontend URL (no trailing slash, no wildcard).
+- **Screenshots (Placeholders)**:
+  - `[Placeholder: Landing page & two-column T-account illustration]`
+  - `[Placeholder: Dashboard, wallet cards & per-currency totals]`
+  - `[Placeholder: Send Money confirmation & Retry Demo replay banner]`
+  - `[Placeholder: Statement table & double-entry Transaction Detail]`
+  - `[Placeholder: Admin Integrity Check & Audit Log]`
+
+See [`frontend/README.md`](frontend/README.md) for all environment variables, scripts, Playwright E2E steps, and documented trade-offs.
+
+---
+
 ## Known Limitations & Future Work
 
 - **No Multi-Factor Authentication (MFA)**: Credentials rely on email/password + JWT without TOTP or WebAuthn step-up verification.

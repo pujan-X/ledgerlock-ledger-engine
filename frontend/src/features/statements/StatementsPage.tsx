@@ -245,7 +245,7 @@ export function StatementsPage() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     to={`/app/deposit?accountId=${encodeURIComponent(activeAccountId)}`}
-                    className="inline-flex min-h-[40px] items-center rounded-md bg-ledger px-3.5 text-xs font-medium text-white hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
+                    className="inline-flex min-h-[44px] items-center rounded-md bg-ledger px-4 text-xs font-medium text-white hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
                   >
                     Add test money
                   </Link>
@@ -291,7 +291,7 @@ export function StatementsPage() {
                               {txId ? (
                                 <Link
                                   to={`/app/transactions/${encodeURIComponent(txId)}`}
-                                  className="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-medium text-ledger hover:underline dark:text-emerald-400"
+                                  className="inline-flex min-h-[44px] items-center rounded-md px-2 text-xs font-medium text-ledger hover:underline dark:text-emerald-400"
                                 >
                                   View entry
                                 </Link>

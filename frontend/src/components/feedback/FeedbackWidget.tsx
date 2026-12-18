@@ -15,7 +15,7 @@ export function FeedbackWidget() {
           setOpen(true);
         }}
         aria-label="Open feedback"
-        className="fixed right-0 top-1/2 z-40 flex min-h-[44px] -translate-y-1/2 items-center gap-1.5 rounded-l-md border border-r-0 border-paper-border bg-white px-2.5 py-2 text-xs font-medium text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-paper-ink dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+        className="fixed bottom-20 right-0 z-40 flex min-h-[44px] items-center gap-1.5 rounded-l-md border border-r-0 border-paper-border bg-white px-2.5 py-2 text-xs font-medium text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-paper-ink sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
       >
         <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">Feedback</span>

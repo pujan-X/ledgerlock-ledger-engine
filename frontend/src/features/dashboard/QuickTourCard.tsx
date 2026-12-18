@@ -57,7 +57,7 @@ export function QuickTourCard({ state, onDismiss }: QuickTourCardProps) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss quick tour"
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

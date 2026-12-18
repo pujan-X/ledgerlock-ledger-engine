@@ -94,7 +94,7 @@ export function DashboardPage({ mode = 'dashboard' }: DashboardPageProps) {
               <button
                 type="button"
                 onClick={quickTour.restore}
-                className="text-xs font-medium text-ledger hover:underline dark:text-emerald-400"
+                className="inline-flex min-h-[44px] items-center px-2 text-xs font-medium text-ledger hover:underline dark:text-emerald-400"
               >
                 Show quick tour
               </button>

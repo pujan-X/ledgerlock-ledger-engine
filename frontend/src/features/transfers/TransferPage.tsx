@@ -19,6 +19,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { useToast } from '../../components/ui/toastContext';
 import {
@@ -433,7 +434,37 @@ export function TransferPage() {
         </p>
       </div>
 
-      {!accountsQuery.isLoading && activeWallets.length === 0 ? (
+      {accountsQuery.isLoading ? (
+        <Card className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-40" />
+        </Card>
+      ) : accountsQuery.isError ? (
+        <Card className="space-y-4">
+          <ApiErrorAlert
+            error={
+              accountsQuery.error instanceof LedgerApiError
+                ? accountsQuery.error
+                : new LedgerApiError({
+                    status: 0,
+                    code: 'INTERNAL_ERROR',
+                    title: 'Error',
+                    detail: 'Could not load wallets.',
+                    friendlyMessage: 'Could not load your wallets right now.',
+                  })
+            }
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void accountsQuery.refetch()}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            Retry
+          </Button>
+        </Card>
+      ) : activeWallets.length === 0 ? (
         <Card className="space-y-4">
           <p className="text-sm text-paper-ink dark:text-charcoal-ink">
             Create a wallet and add test money on your dashboard before sending a transfer.
@@ -685,7 +716,6 @@ export function TransferPage() {
             <Select
               label="From wallet"
               error={errors.fromAccountId?.message}
-              disabled={accountsQuery.isLoading}
               {...register('fromAccountId')}
             >
               {activeWallets.map((w) => (
@@ -707,9 +737,9 @@ export function TransferPage() {
               <legend className="text-sm font-medium text-paper-ink dark:text-charcoal-ink">
                 Send to
               </legend>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label
-                  className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors ${
+                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-ledger ${
                     destinationMode === 'my_wallet'
                       ? 'border-ledger bg-ledger-soft text-ledger dark:border-ledger-darkAccent dark:bg-emerald-950/30 dark:text-emerald-300'
                       : 'border-paper-border bg-white text-paper-ink hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink'
@@ -718,14 +748,14 @@ export function TransferPage() {
                   <input
                     type="radio"
                     value="my_wallet"
-                    className="sr-only"
+                    className="h-4 w-4 shrink-0 accent-ledger"
                     {...register('destinationMode')}
                   />
                   <span>One of my wallets</span>
                 </label>
 
                 <label
-                  className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors ${
+                  className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-ledger ${
                     destinationMode === 'other_account'
                       ? 'border-ledger bg-ledger-soft text-ledger dark:border-ledger-darkAccent dark:bg-emerald-950/30 dark:text-emerald-300'
                       : 'border-paper-border bg-white text-paper-ink hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal dark:text-charcoal-ink'
@@ -734,7 +764,7 @@ export function TransferPage() {
                   <input
                     type="radio"
                     value="other_account"
-                    className="sr-only"
+                    className="h-4 w-4 shrink-0 accent-ledger"
                     {...register('destinationMode')}
                   />
                   <span>Another person&apos;s ID</span>
@@ -816,8 +846,7 @@ export function TransferPage() {
               <Button
                 type="submit"
                 disabled={
-                  accountsQuery.isLoading ||
-                  (destinationMode === 'my_wallet' && sameCurrencyOwnDestinations.length === 0)
+                  destinationMode === 'my_wallet' && sameCurrencyOwnDestinations.length === 0
                 }
               >
                 Review transfer

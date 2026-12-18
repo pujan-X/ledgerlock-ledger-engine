@@ -142,7 +142,7 @@ export function LoginPage() {
                   setShowPassword((prev) => !prev);
                 }}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md text-paper-muted hover:text-paper-ink dark:text-charcoal-muted dark:hover:text-charcoal-ink"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted hover:text-paper-ink dark:text-charcoal-muted dark:hover:text-charcoal-ink"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />

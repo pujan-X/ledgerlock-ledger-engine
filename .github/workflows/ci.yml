@@ -146,3 +146,37 @@ jobs:
           exit-code: "1"
           severity: CRITICAL,HIGH
           trivyignores: .trivyignore
+
+  # Playwright end-to-end smoke tests run locally against the live Compose stack
+  # (`npm run test:e2e`) rather than here so CI stays fast and free of full-stack flake.
+  frontend-ci:
+    name: Frontend Lint, Test & Build (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint frontend source
+        run: npm run lint
+
+      - name: Run frontend unit and component tests
+        run: npm test
+
+      - name: Build production frontend bundle
+        run: npm run build

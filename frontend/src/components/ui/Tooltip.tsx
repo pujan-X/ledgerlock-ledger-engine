@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { HelpCircle } from 'lucide-react';
 
 interface TooltipProps {
@@ -9,6 +9,21 @@ interface TooltipProps {
 export function Tooltip({ label, explanation }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const tooltipId = useId();
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
 
   return (
     <span className="relative inline-flex items-center align-middle">
@@ -29,7 +44,7 @@ export function Tooltip({ label, explanation }: TooltipProps) {
         onBlur={() => {
           setOpen(false);
         }}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-md text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-ledger dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-ledger-darkAccent"
+        className="-my-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted transition-colors duration-150 hover:bg-paper-subtle hover:text-ledger dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-emerald-400"
       >
         <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -37,9 +52,9 @@ export function Tooltip({ label, explanation }: TooltipProps) {
         <span
           id={tooltipId}
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-md border border-paper-border bg-white p-3 text-left text-xs leading-relaxed text-paper-ink shadow-sm dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink"
+          className="absolute bottom-full left-0 z-40 mb-1 w-64 max-w-[calc(100vw-2rem)] rounded-md border border-paper-border bg-white p-3 text-left text-xs leading-relaxed text-paper-ink shadow-sm sm:left-1/2 sm:-translate-x-1/2 dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink"
         >
-          <span className="mb-0.5 block font-semibold text-ledger dark:text-ledger-darkAccent">
+          <span className="mb-0.5 block font-semibold text-ledger dark:text-emerald-400">
             {label}
           </span>
           {explanation}

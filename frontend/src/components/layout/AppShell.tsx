@@ -64,6 +64,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isAuthenticated && user) {
     return (
       <div className="flex min-h-screen flex-col bg-paper text-paper-ink dark:bg-charcoal dark:text-charcoal-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ledger focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        >
+          Skip to main content
+        </a>
         <DemoBanner />
         <ColdStartBanner visible={coldStartVisible} />
 
@@ -115,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={({ isActive }) =>
                   `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                      ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-emerald-400'
                       : 'text-paper-muted hover:bg-paper-subtle dark:text-charcoal-muted dark:hover:bg-charcoal-elevated'
                   }`
                 }
@@ -174,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={toggleTheme}
                   aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-paper-border text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:border-charcoal-border dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-paper-border text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:border-charcoal-border dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
                 >
                   {theme === 'dark' ? (
                     <Sun className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                          ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-emerald-400'
                           : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
                       }`
                     }
@@ -213,7 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className={({ isActive }) =>
                         `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
                           isActive
-                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-emerald-400'
                             : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
                         }`
                       }
@@ -226,7 +232,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className={({ isActive }) =>
                         `flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors ${
                           isActive
-                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-ledger-darkAccent'
+                            ? 'bg-paper-subtle text-ledger dark:bg-charcoal-elevated dark:text-emerald-400'
                             : 'text-paper-muted hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink'
                         }`
                       }
@@ -266,7 +272,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
-          <main className="min-w-0 flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+            {children}
+          </main>
         </div>
 
         <FeedbackWidget />
@@ -276,6 +284,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-paper-ink dark:bg-charcoal dark:text-charcoal-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ledger focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
       <DemoBanner />
       <ColdStartBanner visible={coldStartVisible} />
 
@@ -319,7 +333,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        {children}
+      </main>
 
       <FeedbackWidget />
     </div>

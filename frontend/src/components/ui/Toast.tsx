@@ -94,7 +94,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   dismissToast(item.id);
                 }}
                 aria-label="Dismiss notification"
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-paper-muted hover:text-paper-ink dark:text-charcoal-muted dark:hover:text-charcoal-ink"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-paper-muted hover:text-paper-ink dark:text-charcoal-muted dark:hover:text-charcoal-ink"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

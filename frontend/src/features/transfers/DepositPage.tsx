@@ -19,6 +19,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { useToast } from '../../components/ui/toastContext';
 import {
@@ -247,7 +248,37 @@ export function DepositPage() {
         </p>
       </div>
 
-      {!accountsQuery.isLoading && activeWallets.length === 0 ? (
+      {accountsQuery.isLoading ? (
+        <Card className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-40" />
+        </Card>
+      ) : accountsQuery.isError ? (
+        <Card className="space-y-4">
+          <ApiErrorAlert
+            error={
+              accountsQuery.error instanceof LedgerApiError
+                ? accountsQuery.error
+                : new LedgerApiError({
+                    status: 0,
+                    code: 'INTERNAL_ERROR',
+                    title: 'Error',
+                    detail: 'Could not load wallets.',
+                    friendlyMessage: 'Could not load your wallets right now.',
+                  })
+            }
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void accountsQuery.refetch()}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            Retry
+          </Button>
+        </Card>
+      ) : activeWallets.length === 0 ? (
         <Card className="space-y-4">
           <p className="text-sm text-paper-ink dark:text-charcoal-ink">
             You do not have an active wallet yet. Create a wallet on your dashboard first.
@@ -367,7 +398,7 @@ export function DepositPage() {
             <Select
               label="Wallet"
               error={errors.accountId?.message}
-              disabled={accountsQuery.isLoading || submitting}
+              disabled={submitting}
               {...register('accountId')}
             >
               {activeWallets.map((w) => (
@@ -432,7 +463,7 @@ export function DepositPage() {
               <Button
                 type="submit"
                 loading={submitting}
-                disabled={submitting || retryCountdown > 0 || accountsQuery.isLoading}
+                disabled={submitting || retryCountdown > 0}
               >
                 {retryCountdown > 0 ? `Try again in ${retryCountdown}s` : 'Add test money'}
               </Button>

@@ -78,7 +78,7 @@ export function WalletCard({ account }: { account: AccountResponse }) {
             type="button"
             onClick={() => void handleCopyId()}
             aria-label={`Copy account ID for ${account.name ?? 'wallet'}`}
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md border border-paper-border bg-white px-2.5 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-md border border-paper-border bg-white px-2.5 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
           >
             {copied ? (
               <>
@@ -101,19 +101,19 @@ export function WalletCard({ account }: { account: AccountResponse }) {
       <div className="flex flex-wrap items-center gap-2 border-t border-paper-hairline pt-3 dark:border-charcoal-border">
         <Link
           to={`/app/deposit?accountId=${encodeURIComponent(accountId)}`}
-          className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-md border border-paper-border bg-white px-3 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-paper-border bg-white px-3 text-xs font-medium text-paper-ink transition-colors hover:bg-paper-subtle dark:border-charcoal-border dark:bg-charcoal-surface dark:text-charcoal-ink dark:hover:bg-charcoal-elevated"
         >
           Add test money
         </Link>
         <Link
           to={`/app/transfer?fromAccountId=${encodeURIComponent(accountId)}`}
-          className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-md bg-ledger px-3 text-xs font-medium text-white transition-colors hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md bg-ledger px-3 text-xs font-medium text-white transition-colors hover:bg-ledger-hover dark:bg-ledger-darkAccent dark:hover:bg-ledger"
         >
           Send money
         </Link>
         <Link
           to={`/app/statements?accountId=${encodeURIComponent(accountId)}`}
-          className="inline-flex min-h-[40px] items-center justify-center rounded-md px-2.5 text-xs font-medium text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-md px-2.5 text-xs font-medium text-paper-muted transition-colors hover:bg-paper-subtle hover:text-paper-ink dark:text-charcoal-muted dark:hover:bg-charcoal-elevated dark:hover:text-charcoal-ink"
         >
           Statement
         </Link>
