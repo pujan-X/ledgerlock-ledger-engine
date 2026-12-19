@@ -49,6 +49,9 @@ describe('Landing page & global shell', () => {
     expect(screen.getByRole('link', { name: /README/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Open feedback/i }));
-    expect(await screen.findByText(/Feedback form coming soon\./i)).toBeInTheDocument();
+    const feedbackLink = await screen.findByRole('link', { name: /Open feedback form/i });
+    expect(feedbackLink).toHaveAttribute('href', 'https://forms.gle/9odokcGBZFX5P1uD7');
+    expect(feedbackLink).toHaveAttribute('target', '_blank');
+    expect(feedbackLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 });
