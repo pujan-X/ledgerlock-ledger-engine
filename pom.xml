@@ -23,7 +23,7 @@
         <tomcat.version>10.1.63</tomcat.version>
         <netty.version>4.1.142.Final</netty.version>
         <jackson-bom.version>2.21.10</jackson-bom.version>
-        <springdoc.version>2.8.6</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
         <jjwt.version>0.12.6</jjwt.version>
         <logstash-logback.version>8.0</logstash-logback.version>
         <bucket4j.version>8.14.0</bucket4j.version>
