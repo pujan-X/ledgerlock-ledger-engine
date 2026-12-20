@@ -93,6 +93,10 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Set daily Alpine cache-bust date
+        id: build-meta
+        run: echo "utc_date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build Docker image tarball
         uses: docker/build-push-action@v6
         with:
@@ -100,6 +104,8 @@ jobs:
           file: Dockerfile
           push: false
           tags: ledgerlock:ci-${{ github.sha }}
+          build-args: |
+            APK_CACHE_BUST=${{ steps.build-meta.outputs.utc_date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           outputs: type=docker,dest=/tmp/ledgerlock-image.tar

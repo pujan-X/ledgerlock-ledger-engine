@@ -21,7 +21,9 @@ RUN --mount=type=cache,target=/root/.m2 \
     && java -Djarmode=layertools -jar target/*.jar extract --destination target/extracted
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
-RUN apk upgrade --no-cache \
+ARG APK_CACHE_BUST=0
+RUN echo "APK cache bust: ${APK_CACHE_BUST}" \
+    && apk upgrade --no-cache \
     && addgroup -g 1001 -S ledgerlock \
     && adduser -u 1001 -S ledgerlock -G ledgerlock
 WORKDIR /app
