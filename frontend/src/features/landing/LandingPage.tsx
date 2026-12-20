@@ -1,5 +1,5 @@
 import { BookOpen, Code2, ExternalLink, FileCode2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { env } from '../../config/env';
 import { DoubleEntryVisual } from './DoubleEntryVisual';

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Eye, EyeOff, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { LedgerApiError } from '../../api/errors';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';
 import { Button } from '../../components/ui/Button';

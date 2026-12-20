@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { apiClient, type ReconciliationReportResponse } from '../../api/client';
 import { LedgerApiError } from '../../api/errors';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';

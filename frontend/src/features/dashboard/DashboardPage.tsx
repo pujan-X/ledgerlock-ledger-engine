@@ -1,6 +1,6 @@
 import { ArrowLeftRight, ChevronDown, Plus, PlusCircle, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { LedgerApiError } from '../../api/errors';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';
 import { Badge } from '../../components/ui/Badge';

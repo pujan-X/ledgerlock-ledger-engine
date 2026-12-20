@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Clock, Eye, EyeOff, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { LedgerApiError } from '../../api/errors';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';
 import { Button } from '../../components/ui/Button';
@@ -67,7 +67,7 @@ export function LoginPage() {
       const targetPath = state?.from?.pathname
         ? `${state.from.pathname}${state.from.search ?? ''}`
         : '/app';
-      navigate(targetPath, { replace: true });
+      void navigate(targetPath, { replace: true });
     } catch (err) {
       if (err instanceof LedgerApiError) {
         setApiError(err);

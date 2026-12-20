@@ -1,5 +1,5 @@
 import { Check, Circle, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Card } from '../../components/ui/Card';
 import type { QuickTourState } from './quickTourStorage';
 

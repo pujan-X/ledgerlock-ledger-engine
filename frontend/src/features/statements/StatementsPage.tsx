@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { apiClient, type LedgerEntryResponse } from '../../api/client';
 import { LedgerApiError } from '../../api/errors';
 import { ApiErrorAlert } from '../../components/ui/ApiErrorAlert';

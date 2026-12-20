@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import {
   ArrowLeftRight,
   BookOpenCheck,
@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await logout();
-      navigate('/login');
+      void navigate('/login');
     } finally {
       setSigningOut(false);
     }

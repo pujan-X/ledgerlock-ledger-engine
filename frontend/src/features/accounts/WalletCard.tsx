@@ -1,6 +1,6 @@
 import { Check, Copy, FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { AccountResponse } from '../../api/client';
 import { Badge, type BadgeTone } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Info, KeyRound, RefreshCw, Tag } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { apiClient, type AccountResponse, type LedgerEntryResponse } from '../../api/client';
 import { LedgerApiError } from '../../api/errors';
 import { TAccountMotif, type TAccountLeg } from '../../components/ledger/TAccountMotif';

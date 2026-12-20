@@ -16,6 +16,15 @@ updates:
       - dependency-name: "org.testcontainers:*"
         update-types:
           - "version-update:semver-major"
+      - dependency-name: "org.springframework.boot:*"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "org.springframework:*"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "org.springdoc:*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: docker
     directory: /
@@ -30,8 +39,11 @@ updates:
           - minor
           - patch
     ignore:
-      # Stay on Java 21 LTS
+      # Stay on Java 21 LTS (Dependabot keeps matching -eclipse-temurin-21-alpine suffix on maven updates)
       - dependency-name: "eclipse-temurin"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "maven"
         update-types:
           - "version-update:semver-major"
 
