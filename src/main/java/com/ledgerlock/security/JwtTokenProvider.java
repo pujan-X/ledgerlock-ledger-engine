@@ -1,5 +1,7 @@
 package com.ledgerlock.security;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ledgerlock.config.JwtProperties;
 import com.ledgerlock.domain.entity.Role;
 import com.ledgerlock.domain.entity.User;
@@ -12,8 +14,10 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -24,6 +28,8 @@ import java.util.stream.Collectors;
 public class JwtTokenProvider {
 
     private static final int MIN_SECRET_BYTES = 32; // 256 bits
+    private static final int MAX_HEADER_SEGMENT_LENGTH = 1024;
+    private static final ObjectMapper HEADER_MAPPER = new ObjectMapper();
     private static final String CLAIM_EMAIL = "email";
     private static final String CLAIM_ROLES = "roles";
     private static final String CLAIM_TOKEN_TYPE = "token_type";
@@ -131,6 +137,7 @@ public class JwtTokenProvider {
     }
 
     private Claims parseSignedClaims(String token) {
+        assertSignedJwsWithoutCompression(token);
         try {
             return Jwts.parser()
                     .verifyWith(signingKey)
@@ -138,6 +145,41 @@ public class JwtTokenProvider {
                     .parseSignedClaims(token)
                     .getPayload();
         } catch (JwtException | IllegalArgumentException ex) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+    }
+
+    /**
+     * Rejects non-compact, JWE (5-segment), and compressed ("zip") tokens before invoking JJWT so
+     * encrypted payloads and JWE decompression paths (CVE-2026-142242) are never reached.
+     */
+    private void assertSignedJwsWithoutCompression(String token) {
+        if (token == null || token.isBlank()) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+        int firstDot = token.indexOf('.');
+        if (firstDot <= 0 || firstDot > MAX_HEADER_SEGMENT_LENGTH) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+        int secondDot = token.indexOf('.', firstDot + 1);
+        if (secondDot <= firstDot + 1) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+        if (token.indexOf('.', secondDot + 1) != -1) {
+            throw new InvalidTokenException("Invalid or expired JWT token");
+        }
+
+        byte[] headerBytes;
+        try {
+            headerBytes = Base64.getUrlDecoder().decode(token.substring(0, firstDot));
+            JsonNode header = HEADER_MAPPER.readTree(headerBytes);
+            if (header == null || !header.isObject()) {
+                throw new InvalidTokenException("Invalid or expired JWT token");
+            }
+            if (header.has("zip") || header.has("enc")) {
+                throw new InvalidTokenException("Invalid or expired JWT token");
+            }
+        } catch (IllegalArgumentException | IOException ex) {
             throw new InvalidTokenException("Invalid or expired JWT token");
         }
     }

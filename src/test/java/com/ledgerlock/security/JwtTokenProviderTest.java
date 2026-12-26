@@ -5,8 +5,15 @@ import com.ledgerlock.domain.entity.Role;
 import com.ledgerlock.domain.entity.User;
 import com.ledgerlock.domain.enums.UserRole;
 import com.ledgerlock.exception.InvalidTokenException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
 import java.util.Set;
 import java.util.UUID;
 
@@ -81,5 +88,52 @@ class JwtTokenProviderTest {
         assertThatThrownBy(() -> provider.parseRefreshTokenUserId(accessToken))
                 .isInstanceOf(InvalidTokenException.class)
                 .hasMessageContaining("refresh token");
+    }
+
+    @Test
+    void rejectsJweEncryptedAndCompressedTokens() {
+        JwtTokenProvider provider = new JwtTokenProvider(new JwtProperties(VALID_SECRET, 900_000L, 604_800_000L));
+        SecretKey encKey = new SecretKeySpec(
+                VALID_SECRET.substring(0, 32).getBytes(StandardCharsets.UTF_8),
+                "AES"
+        );
+        Instant now = Instant.now();
+
+        String jweToken = Jwts.builder()
+                .subject(UUID.randomUUID().toString())
+                .claim("token_type", "ACCESS")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(60)))
+                .compressWith(Jwts.ZIP.DEF)
+                .encryptWith(encKey, Jwts.ENC.A256GCM)
+                .compact();
+
+        assertThat(jweToken.chars().filter(c -> c == '.').count()).isEqualTo(4);
+        assertThatThrownBy(() -> provider.parseAccessToken(jweToken))
+                .isInstanceOf(InvalidTokenException.class);
+        assertThatThrownBy(() -> provider.parseRefreshToken(jweToken))
+                .isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void rejectsSignedJwsTokenWithZipHeader() {
+        JwtTokenProvider provider = new JwtTokenProvider(new JwtProperties(VALID_SECRET, 900_000L, 604_800_000L));
+        SecretKey key = Keys.hmacShaKeyFor(VALID_SECRET.getBytes(StandardCharsets.UTF_8));
+        Instant now = Instant.now();
+
+        String zippedJws = Jwts.builder()
+                .header().add("zip", "DEF").and()
+                .id(UUID.randomUUID().toString())
+                .subject(UUID.randomUUID().toString())
+                .claim("email", "zip@ledgerlock.dev")
+                .claim("roles", java.util.List.of("CUSTOMER"))
+                .claim("token_type", "ACCESS")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(60)))
+                .signWith(key)
+                .compact();
+
+        assertThatThrownBy(() -> provider.parseAccessToken(zippedJws))
+                .isInstanceOf(InvalidTokenException.class);
     }
 }

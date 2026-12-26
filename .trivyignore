@@ -6,3 +6,8 @@
 # Compensating controls & exposure analysis documented in SECURITY.md (Section 4). Review date: 2027-06-30.
 CVE-2026-47884
 CVE-2026-47890
+
+# io.jsonwebtoken:jjwt-impl 0.12.6: JWE unbounded decompression DoS.
+# No fixed version exists (affects through 0.13.0, the latest release).
+# We only issue/accept signed JWS tokens; JWE is never parsed. Details in SECURITY.md. Review date: 2027-03-31.
+CVE-2026-142242

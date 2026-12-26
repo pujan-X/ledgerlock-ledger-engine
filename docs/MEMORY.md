@@ -34,7 +34,9 @@ LedgerLock is a concurrency-safe double-entry financial ledger engine built with
 - **HikariCP nested connection deadlock:** `SettlementAccountService` originally used `Propagation.REQUIRES_NEW` inside deposit/withdrawal transactions, exhausting the pool when threads equaled pool size. Fixed by switching to `REQUIRED` with `ON CONFLICT DO NOTHING` and pre-creating settlement accounts (`USD,EUR,INR,GBP`) at startup.
 - **Docker build Maven 429 rate limits:** `./mvnw` downloading Maven zip hit HTTP 429 in CI. Fixed by building with `maven:3.9-eclipse-temurin-21-alpine` and calling `mvn -B` directly, plus BuildKit cache mount for `/root/.m2` and a retry loop on `dependency:go-offline`. CI jobs also call `mvn -B` directly.
 - **Trivy CVE upgrades & Alpine cache staleness:** Upgraded Spring Boot to `3.5.16`, PostgreSQL driver to `42.7.12`, Tomcat to `10.1.63`, Netty to `4.1.142.Final`, Jackson to `2.21.10`, and `react-router` to `7.18.8`. Added daily `APK_CACHE_BUST` (`date -u +%F`) in `Dockerfile` and `.github/workflows/ci.yml` so GHA layer cache cannot keep stale Alpine packages.
-- **Ignored Spring CVEs:** `CVE-2026-47884` and `CVE-2026-47890` (`spring-webmvc` `6.2.19`) are documented in `.trivyignore` and `SECURITY.md` because no OSS fix exists on `6.2.x` (`7.0.9+` requires Spring Boot `4.x`).
+- **Ignored CVEs in `.trivyignore`:**
+  - `CVE-2026-47884` and `CVE-2026-47890` (`spring-webmvc` `6.2.19`): no OSS fix on `6.2.x` (`7.0.9+` requires Spring Boot `4.x`). Review date: `2027-06-30`.
+  - `CVE-2026-142242` (`jjwt-impl` `0.12.6`, JWE unbounded decompression DoS): affects through `0.13.0` (latest release, no fixed version yet). We only issue/accept signed JWS tokens and pre-reject non-3-segment, `"zip"`, and `"enc"` tokens in `JwtTokenProvider` before calling JJWT. Review date: `2027-03-31`.
 - **Remaining `npm audit` items (not yet upgraded):** `zod < 4.6.6` (`3.25.76` installed, high) and dev-only `vitest` / `tinypool` (`2.1.8` installed, critical).
 - **Local `trivy` timeout:** First Docker Trivy run needs `--timeout 15m` and a persistent `trivy-cache` volume while downloading `trivy-db` and `trivy-java-db`.
 

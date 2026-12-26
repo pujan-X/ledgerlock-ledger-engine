@@ -46,9 +46,10 @@
 
 ## 4. Documented Trivy / Dependency Exceptions
 
-All remediable CVEs are patched directly by upgrading dependencies (`pom.xml`) and Alpine runtime packages (`Dockerfile`). The following two exceptions in [.trivyignore](.trivyignore) apply solely because no open-source patch exists on the Spring Boot `3.x` / Spring Framework `6.2.x` branch (`6.2.19` is the final OSS release; the `7.0.9+` fix requires upgrading to Spring Boot `4.x`):
+All remediable CVEs are patched directly by upgrading dependencies (`pom.xml`) and Alpine runtime packages (`Dockerfile`). The following exceptions in [.trivyignore](.trivyignore) apply solely because no patched open-source version exists on the current dependency line (`spring-webmvc` `6.2.19` is the final OSS `6.2.x` release, and `jjwt-impl` is vulnerable through `0.13.0`, the latest release):
 
 | CVE | Package | Severity | Exposure & Compensating Controls | Review Date |
 | :--- | :--- | :--- | :--- | :--- |
 | **CVE-2026-47884** | `org.springframework:spring-webmvc:6.2.19` | `CRITICAL` | Affects `XsltView` path handling under implicit view-name resolution (`/**` catch-all). LedgerLock exposes strictly JSON `@RestController` APIs, registers zero `XsltView` or XSLT/HTML view resolvers, and protects all non-auth routes with Spring Security. | `2027-06-30` (or Spring Boot `4.x` migration) |
 | **CVE-2026-47890** | `org.springframework:spring-webmvc:6.2.19` | `CRITICAL` | Affects Server-Sent Event (SSE) view-fragment streaming (`SseEmitter` / `ResponseBodyEmitter`). LedgerLock uses neither `SseEmitter`, `ResponseBodyEmitter`, WebFlux, nor server-side HTML/view rendering. | `2027-06-30` (or Spring Boot `4.x` migration) |
+| **CVE-2026-142242** | `io.jsonwebtoken:jjwt-impl:0.12.6` | `HIGH` | Unbounded decompression DoS when parsing JWE payloads (no fixed version exists; affects through `0.13.0`, the latest release). LedgerLock only creates and accepts signed JWS tokens (`signWith(signingKey)` / `Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token)`), never configures decryption keys, and never parses JWE. `JwtTokenProvider` also enforces a pre-parse guard rejecting tokens with more or fewer than 3 dot-separated segments, oversized headers (`> 1024` chars), or `"zip"` / `"enc"` header fields with `401 Unauthorized` before invoking JJWT. | `2027-03-31` |
