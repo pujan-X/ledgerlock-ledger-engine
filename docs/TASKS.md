@@ -40,7 +40,8 @@ Last updated: 2026-12-26
 
 ## In Progress
 
-- [ ] Review and verify the two ignored `spring-webmvc` `6.2.19` CVEs (`CVE-2026-47884`, `CVE-2026-47890`) in `.trivyignore` (review date: `2027-06-30` or upon Spring Boot `4.x` upgrade).
+- [ ] Review and verify the ignored Spring Boot `3.5.16` / Spring Framework `6.2.19` CVEs in `.trivyignore`: `CVE-2026-59414` (review `2027-01-31`), `CVE-2026-47884`, `CVE-2026-47890`, `CVE-2026-59313`, `CVE-2026-47889`, and `CVE-2026-59282` (review `2027-06-30`).
+- [ ] Plan migration to Spring Boot 4.x / Spring Framework 7.x, since 3.5.x has no free security fixes.
 - [ ] Re-check `io.jsonwebtoken:jjwt` for a fixed release addressing `CVE-2026-142242` (review date: `2027-03-31`).
 - [ ] Merge safe Dependabot PRs one at a time after CI passes.
 
