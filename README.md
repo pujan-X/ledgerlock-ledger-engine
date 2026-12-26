@@ -395,6 +395,17 @@ Production requires `SPRING_PROFILES_ACTIVE=prod` with unique secrets (placehold
 - **Demo abuse controls:** test deposits are capped per request but not per user per day.
 - **Free-tier hosting:** cold starts after inactivity, and free database and instance terms may change or expire.
 
+## Project docs
+
+- [docs/PRD.md](docs/PRD.md): product requirements, user stories, metrics and scope
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): tech stack, diagrams, schema, transfer flow and security design
+- [docs/RULES.md](docs/RULES.md): hard ledger invariants, coding, testing, security and git rules
+- [docs/DESIGN.md](docs/DESIGN.md): frontend design tokens, pages, flows and UI do's/don'ts
+- [docs/TASKS.md](docs/TASKS.md): completed work, remaining checklist and future ideas
+- [docs/MEMORY.md](docs/MEMORY.md): context, decisions, past fixes and gotchas for future sessions
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Render + PostgreSQL + Redis + Vercel deployment guide
+- [docs/LOAD_TEST.md](docs/LOAD_TEST.md): JMeter benchmark results, specs and bottleneck analysis
+
 ## Documentation & License
 
 - [docs/LOAD_TEST.md](docs/LOAD_TEST.md): JMeter benchmark results, specs and bottleneck analysis
